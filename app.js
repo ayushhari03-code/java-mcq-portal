@@ -1,13 +1,34 @@
 (() => {
   "use strict";
 
+  const PORTAL_PASSWORD = "ayushhari@2003";
+  const ADMIN_PASSWORD = "admin@ayushhari2003";
+  const STORAGE_ATTEMPTS_KEY = "nta_java_attempts_v1";
+  const STORAGE_PRACTICALS_KEY = "nta_java_practiced_v1";
+  const MAX_EXAM_SECONDS = 10800; // 3 hours
+
   // ==================== DOM ELEMENTS ====================
   const views = {
+    auth: document.getElementById("auth-view"),
     setup: document.getElementById("setup-view"),
     instructions: document.getElementById("instructions-view"),
     exam: document.getElementById("exam-view"),
-    result: document.getElementById("result-view")
+    result: document.getElementById("result-view"),
+    practicals: document.getElementById("practicals-view"),
+    admin: document.getElementById("admin-view")
   };
+
+  // Auth Gate
+  const portalAuthForm = document.getElementById("portal-auth-form");
+  const portalPasswordInput = document.getElementById("portal-password");
+  const portalAuthError = document.getElementById("portal-auth-error");
+  const openAdminLoginFromGate = document.getElementById("open-admin-login-from-gate");
+  const lockPortalBtn = document.getElementById("lock-portal-btn");
+
+  // Navigation
+  const navPracticalsBtn = document.getElementById("nav-practicals-btn");
+  const navAdminBtn = document.getElementById("nav-admin-btn");
+  const backFromPracticalsBtn = document.getElementById("back-from-practicals-btn");
 
   // Setup controls
   const setupForm = document.getElementById("setup-form");
@@ -16,6 +37,9 @@
   const topicSelect = document.getElementById("topic-select");
   const questionCountSelect = document.getElementById("question-count");
   const timerModeSelect = document.getElementById("timer-mode");
+  const overallDurationGroup = document.getElementById("overall-duration-group");
+  const overallDurationSelect = document.getElementById("overall-duration");
+  const perQDurationGroup = document.getElementById("per-q-duration-group");
   const timeLimitSelect = document.getElementById("time-limit");
   const markingSelect = document.getElementById("marking-scheme");
   const shuffleSelect = document.getElementById("shuffle-toggle");
@@ -80,6 +104,18 @@
   const infoModalBody = document.getElementById("info-modal-body");
   const closeInfoModalBtn = document.getElementById("close-info-modal-btn");
 
+  // Admin Login & Import Modals
+  const adminLoginModal = document.getElementById("admin-login-modal");
+  const closeAdminLoginBtn = document.getElementById("close-admin-login-btn");
+  const adminLoginForm = document.getElementById("admin-login-form");
+  const adminPasswordInput = document.getElementById("admin-password-input");
+  const adminLoginError = document.getElementById("admin-login-error");
+  const importModal = document.getElementById("import-modal");
+  const closeImportBtn = document.getElementById("close-import-btn");
+  const importFileInput = document.getElementById("import-file-input");
+  const importCodeInput = document.getElementById("import-code-input");
+  const confirmImportBtn = document.getElementById("confirm-import-btn");
+
   // Result view
   const resultSubtitle = document.getElementById("result-subtitle");
   const resScore = document.getElementById("res-score");
@@ -90,22 +126,48 @@
   const resNegative = document.getElementById("res-negative");
   const resUnattempted = document.getElementById("res-unattempted");
   const resTimeTaken = document.getElementById("res-time-taken");
+  const touchupBannerEl = document.getElementById("touchup-banner");
   const topicBreakdownEl = document.getElementById("topic-breakdown");
   const reviewFiltersEl = document.getElementById("review-filters");
   const reviewListEl = document.getElementById("review-list");
+  const downloadResultBtn = document.getElementById("download-result-btn");
+  const copyResultCodeBtn = document.getElementById("copy-result-code-btn");
   const retakeSameBtn = document.getElementById("retake-same-btn");
   const newTestBtn = document.getElementById("new-test-btn");
+
+  // Practicals view
+  const pracSyllabusFilter = document.getElementById("prac-syllabus-filter");
+  const pracTopicFilter = document.getElementById("prac-topic-filter");
+  const pracSearchInput = document.getElementById("prac-search");
+  const pracProgressPill = document.getElementById("prac-progress-pill");
+  const practicalsListEl = document.getElementById("practicals-list");
+
+  // Admin view
+  const adminImportBtn = document.getElementById("admin-import-btn");
+  const adminExportCsvBtn = document.getElementById("admin-export-csv-btn");
+  const adminClearBtn = document.getElementById("admin-clear-btn");
+  const adminExitBtn = document.getElementById("admin-exit-btn");
+  const admTotalAttempts = document.getElementById("adm-total-attempts");
+  const admUniqueStudents = document.getElementById("adm-unique-students");
+  const admAvgScore = document.getElementById("adm-avg-score");
+  const admTopScore = document.getElementById("adm-top-score");
+  const admTopStudent = document.getElementById("adm-top-student");
+  const admWeakTopic = document.getElementById("adm-weak-topic");
+  const admTopicRadar = document.getElementById("adm-topic-radar");
+  const admStudentsTbody = document.getElementById("adm-students-tbody");
 
   // ==================== EXAM STATE ====================
   let config = null;
   let examQuestions = [];
-  let states = []; // { status, savedOption, draftOption, timeSpent, qRemaining }
+  let states = [];
   let currentIndex = 0;
   let activeSection = "all";
   let overallSecondsLeft = 0;
   let totalExamSeconds = 0;
   let timerInterval = null;
   let examFinished = false;
+  let lastAttemptRecord = null;
+  let isPortalUnlocked = sessionStorage.getItem("nta_portal_unlocked") === "1";
 
   // ==================== HELPERS ====================
   function showView(name) {
@@ -133,11 +195,53 @@
   }
 
   function escapeHtml(str) {
-    return str
+    return String(str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
   }
+
+  function getStoredAttempts() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_ATTEMPTS_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function saveStoredAttempt(record) {
+    const list = getStoredAttempts();
+    if (!list.some(item => item.id === record.id)) {
+      list.unshift(record);
+      localStorage.setItem(STORAGE_ATTEMPTS_KEY, JSON.stringify(list));
+    }
+  }
+
+  // ==================== PASSWORD GATE ====================
+  if (isPortalUnlocked) {
+    showView("setup");
+  } else {
+    showView("auth");
+  }
+
+  portalAuthForm.addEventListener("submit", e => {
+    e.preventDefault();
+    if (portalPasswordInput.value === PORTAL_PASSWORD) {
+      isPortalUnlocked = true;
+      sessionStorage.setItem("nta_portal_unlocked", "1");
+      portalAuthError.classList.add("hidden");
+      portalPasswordInput.value = "";
+      showView("setup");
+    } else {
+      portalAuthError.classList.remove("hidden");
+    }
+  });
+
+  lockPortalBtn.addEventListener("click", () => {
+    isPortalUnlocked = false;
+    sessionStorage.removeItem("nta_portal_unlocked");
+    showView("auth");
+  });
 
   // ==================== SETUP & TOPIC FILTER ====================
   function populateTopics() {
@@ -160,14 +264,30 @@
   syllabusSelect.addEventListener("change", populateTopics);
   populateTopics();
 
+  timerModeSelect.addEventListener("change", () => {
+    if (timerModeSelect.value === "per-question") {
+      overallDurationGroup.classList.add("hidden");
+      perQDurationGroup.classList.remove("hidden");
+    } else {
+      overallDurationGroup.classList.remove("hidden");
+      perQDurationGroup.classList.add("hidden");
+    }
+  });
+
   setupForm.addEventListener("submit", e => {
     e.preventDefault();
-    const candidateName = candidateNameInput.value.trim() || "Student";
+    const candidateName = candidateNameInput.value.trim();
+    if (!candidateName) {
+      alert("Please enter your Candidate Name.");
+      return;
+    }
+
     const syllabus = syllabusSelect.value;
     const topic = topicSelect.value;
     const requestedCount = parseInt(questionCountSelect.value, 10);
     const timerMode = timerModeSelect.value;
     const secPerQuestion = parseInt(timeLimitSelect.value, 10);
+    const overallDuration = Math.min(MAX_EXAM_SECONDS, parseInt(overallDurationSelect.value, 10));
     const marking = markingSelect.value;
     const shuffle = shuffleSelect.value === "yes";
 
@@ -190,6 +310,11 @@
     const marksRight = marking === "nta" ? 4 : 1;
     const marksWrong = marking === "nta" ? -1 : 0;
 
+    totalExamSeconds =
+      timerMode === "per-question"
+        ? Math.min(MAX_EXAM_SECONDS, selectedQuestions.length * secPerQuestion)
+        : overallDuration;
+
     config = {
       candidateName,
       syllabus,
@@ -203,15 +328,13 @@
     };
 
     examQuestions = selectedQuestions;
-    totalExamSeconds = examQuestions.length * secPerQuestion;
 
-    // Populate instructions view
     instTotalQ.textContent = examQuestions.length;
     instTotalTime.textContent = formatTime(totalExamSeconds);
     instMarking.textContent = `+${marksRight} / ${marksWrong}`;
     instTimerNote.textContent =
       timerMode === "per-question"
-        ? `Per-Question Timed Mode is ON (${secPerQuestion}s per question). When a question's timer expires, the portal automatically advances to the next question.`
+        ? `Per-Question Timed Mode is ON (${secPerQuestion}s per question, capped at 3 hours max). When a question's timer expires, the portal automatically advances to the next question.`
         : "When the overall exam timer reaches zero, the examination will end by itself and your responses will be submitted automatically.";
 
     agreeCheckbox.checked = false;
@@ -241,7 +364,6 @@
       qRemaining: config.secPerQuestion
     }));
 
-    // Header & Palette setup
     const sylLabel =
       config.syllabus === "all"
         ? "ICSE & Kerala Combined"
@@ -255,7 +377,6 @@
     paletteSyllabusLabelEl.textContent = sylLabel;
     candidateAvatarEl.textContent = config.candidateName.charAt(0).toUpperCase();
     qMarkingBadgeEl.textContent = `Marks: +${config.marksRight} | Negative: ${config.marksWrong}`;
-
     qTimerLabel.textContent = config.timerMode === "per-question" ? "Q. Time Left" : "Q. Time";
 
     buildSectionTabs();
@@ -286,7 +407,6 @@
         activeSection = t.key;
         document.querySelectorAll(".section-tab").forEach(el => el.classList.remove("active"));
         btn.classList.add("active");
-        // Jump to first question in that section if current isn't in it
         if (activeSection !== "all" && examQuestions[currentIndex].syllabus !== activeSection) {
           const firstIdx = examQuestions.findIndex(q => q.syllabus === activeSection);
           if (firstIdx !== -1) visitQuestion(firstIdx);
@@ -387,11 +507,8 @@
       counts[st.status]++;
       const btn = buttons[idx];
       btn.className = `q-badge palette-btn status-${st.status} ${idx === currentIndex ? "current-q" : ""}`;
-      if (activeSection !== "all" && examQuestions[idx].syllabus !== activeSection) {
-        btn.style.opacity = "0.35";
-      } else {
-        btn.style.opacity = "1";
-      }
+      btn.style.opacity =
+        activeSection !== "all" && examQuestions[idx].syllabus !== activeSection ? "0.35" : "1";
     });
 
     countAnsweredEl.textContent = counts.answered;
@@ -463,7 +580,6 @@
     if (currentIndex < examQuestions.length - 1) visitQuestion(currentIndex + 1);
   });
 
-  // Keyboard shortcuts during exam
   document.addEventListener("keydown", e => {
     if (!views.exam.classList.contains("active") || examFinished) return;
     if (!submitModal.classList.contains("hidden") || !infoModal.classList.contains("hidden")) return;
@@ -471,8 +587,7 @@
     const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
     const k = e.key.toLowerCase();
     if (k in keyMap) {
-      const idx = keyMap[k];
-      states[currentIndex].draftOption = idx;
+      states[currentIndex].draftOption = keyMap[k];
       renderCurrentQuestion();
     } else if (e.key === "Enter") {
       e.preventDefault();
@@ -495,7 +610,6 @@
       if (config.timerMode === "per-question") {
         st.qRemaining--;
         if (st.qRemaining <= 0) {
-          // Auto-save draft if selected, then advance
           if (st.draftOption !== null) {
             st.savedOption = st.draftOption;
             st.status = st.status === "answered-marked" ? "answered-marked" : "answered";
@@ -510,10 +624,7 @@
       }
 
       updateTimerDisplays();
-
-      if (overallSecondsLeft <= 0) {
-        finishExam();
-      }
+      if (overallSecondsLeft <= 0) finishExam();
     }, 1000);
   }
 
@@ -530,17 +641,14 @@
     if (config.timerMode === "per-question") {
       questionTimerEl.textContent = formatTime(st.qRemaining);
       questionTimerBox.classList.remove("timer-warning", "timer-danger");
-      if (st.qRemaining <= 10) {
-        questionTimerBox.classList.add("timer-danger");
-      } else if (st.qRemaining <= 20) {
-        questionTimerBox.classList.add("timer-warning");
-      }
+      if (st.qRemaining <= 10) questionTimerBox.classList.add("timer-danger");
+      else if (st.qRemaining <= 20) questionTimerBox.classList.add("timer-warning");
     } else {
       questionTimerEl.textContent = formatTime(st.timeSpent);
     }
   }
 
-  // ==================== MODALS (QUESTION PAPER, INSTRUCTIONS, SUBMIT) ====================
+  // ==================== MODALS ====================
   openQPaperBtn.addEventListener("click", () => {
     infoModalTitle.textContent = "Complete Question Paper";
     infoModalBody.innerHTML = examQuestions
@@ -560,12 +668,10 @@
     infoModalTitle.textContent = "Examination Instructions";
     infoModalBody.innerHTML = `
       <ul style="padding-left:20px; display:flex; flex-direction:column; gap:8px;">
-        <li><strong>Marking Scheme:</strong> +${config.marksRight} for correct answer, ${config.marksWrong} for wrong answer.</li>
+        <li><strong>Marking Scheme:</strong> +${config.marksRight} for correct, ${config.marksWrong} for wrong.</li>
         <li><strong>Evaluated Responses:</strong> Both <em>Answered</em> (Green) and <em>Answered &amp; Marked for Review</em> (Purple with Green dot) are evaluated.</li>
-        <li><strong>Navigation:</strong> Use the Question Palette on the right or the Back/Next buttons.</li>
         <li><strong>Shortcuts:</strong> Press <code>1-4</code> or <code>A-D</code> to pick an option, and <code>Enter</code> for Save &amp; Next.</li>
-      </ul>
-    `;
+      </ul>`;
     infoModal.classList.remove("hidden");
   });
 
@@ -581,7 +687,6 @@
     document.getElementById("mod-marked").textContent = counts.marked;
     document.getElementById("mod-ans-marked").textContent = counts["answered-marked"];
     document.getElementById("mod-not-visited").textContent = counts["not-visited"];
-
     submitModal.classList.remove("hidden");
   });
 
@@ -607,9 +712,7 @@
 
     examQuestions.forEach((q, idx) => {
       const st = states[idx];
-      if (!topicStats[q.topic]) {
-        topicStats[q.topic] = { total: 0, correct: 0 };
-      }
+      if (!topicStats[q.topic]) topicStats[q.topic] = { total: 0, correct: 0 };
       topicStats[q.topic].total++;
 
       if (st.savedOption === null) {
@@ -629,6 +732,29 @@
     const percentage = maxScore > 0 ? Math.round((Math.max(0, totalScore) / maxScore) * 100) : 0;
     const timeTaken = totalExamSeconds - Math.max(0, overallSecondsLeft);
 
+    const weakTopics = Object.entries(topicStats)
+      .filter(([, d]) => Math.round((d.correct / d.total) * 100) < 60)
+      .map(([t]) => t);
+
+    lastAttemptRecord = {
+      id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      candidateName: config.candidateName,
+      timestamp: new Date().toISOString(),
+      syllabus: config.syllabus,
+      totalQuestions: examQuestions.length,
+      score: totalScore,
+      maxScore,
+      percentage,
+      accuracy,
+      correct,
+      wrong,
+      unattempted,
+      timeTakenSec: timeTaken,
+      topicStats,
+      weakTopics
+    };
+    saveStoredAttempt(lastAttemptRecord);
+
     resultSubtitle.textContent = `Candidate: ${config.candidateName} • ${examQuestions.length} Questions`;
     resScore.textContent = `${totalScore} / ${maxScore}`;
     resPercentage.textContent = `${percentage}% Score`;
@@ -639,10 +765,14 @@
     resUnattempted.textContent = unattempted;
     resTimeTaken.textContent = `Time: ${formatTime(timeTaken)}`;
 
-    // Topic breakdown
+    touchupBannerEl.innerHTML = weakTopics.length
+      ? `<strong>Recommended Touch-Up Topics (&lt;60%):</strong> ${weakTopics.map(t => `<span class="touchup-chip">${escapeHtml(t)}</span>`).join("")}`
+      : `<span class="touchup-chip touchup-ok">Great job! All attempted topics are 60% or above.</span>`;
+
     topicBreakdownEl.innerHTML = Object.entries(topicStats)
       .map(([topic, data]) => {
         const pct = Math.round((data.correct / data.total) * 100);
+        const barColor = pct < 60 ? "var(--st-not-answered)" : "var(--nta-blue)";
         return `
           <div class="topic-stat-item">
             <div class="topic-stat-top">
@@ -650,10 +780,9 @@
               <span>${data.correct}/${data.total} (${pct}%)</span>
             </div>
             <div class="progress-track">
-              <div class="progress-fill" style="width:${pct}%"></div>
+              <div class="progress-fill" style="width:${pct}%; background:${barColor};"></div>
             </div>
-          </div>
-        `;
+          </div>`;
       })
       .join("");
 
@@ -711,8 +840,7 @@
             <div class="review-explanation">
               <strong>Explanation:</strong> ${escapeHtml(q.explanation)}
             </div>
-          </div>
-        `;
+          </div>`;
       })
       .join("");
   }
@@ -725,12 +853,348 @@
     renderReviewList(btn.dataset.filter);
   });
 
-  retakeSameBtn.addEventListener("click", () => {
-    if (config.shuffle) {
-      examQuestions = shuffleArray(examQuestions);
+  downloadResultBtn.addEventListener("click", () => {
+    if (!lastAttemptRecord) return;
+    const blob = new Blob([JSON.stringify(lastAttemptRecord, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${lastAttemptRecord.candidateName.replace(/\s+/g, "_")}_java_result.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  copyResultCodeBtn.addEventListener("click", async () => {
+    if (!lastAttemptRecord) return;
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(lastAttemptRecord))));
+    try {
+      await navigator.clipboard.writeText(code);
+      copyResultCodeBtn.textContent = "Copied!";
+      setTimeout(() => (copyResultCodeBtn.textContent = "Copy Result Code"), 2000);
+    } catch {
+      prompt("Copy your Result Code below:", code);
     }
+  });
+
+  retakeSameBtn.addEventListener("click", () => {
+    if (config.shuffle) examQuestions = shuffleArray(examQuestions);
     startExam();
   });
 
   newTestBtn.addEventListener("click", () => showView("setup"));
+
+  // ==================== JAVA PRACTICALS & PROGRAMS ====================
+  function getPracticedIds() {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(STORAGE_PRACTICALS_KEY) || "[]"));
+    } catch {
+      return new Set();
+    }
+  }
+
+  function populatePracticalTopics() {
+    const syl = pracSyllabusFilter.value;
+    const items = syl === "all" ? PRACTICAL_PROGRAMS : PRACTICAL_PROGRAMS.filter(p => p.syllabus === syl);
+    const topics = [...new Set(items.map(p => p.topic))].sort();
+    pracTopicFilter.innerHTML = `<option value="all">All Topics (${items.length})</option>`;
+    topics.forEach(t => {
+      const opt = document.createElement("option");
+      opt.value = t;
+      opt.textContent = t;
+      pracTopicFilter.appendChild(opt);
+    });
+  }
+
+  function renderPracticals() {
+    const syl = pracSyllabusFilter.value;
+    const topic = pracTopicFilter.value;
+    const query = pracSearchInput.value.trim().toLowerCase();
+    const practicedSet = getPracticedIds();
+
+    pracProgressPill.textContent = `${practicedSet.size} / ${PRACTICAL_PROGRAMS.length} Practiced`;
+
+    const filtered = PRACTICAL_PROGRAMS.filter(p => {
+      const matchSyl = syl === "all" || p.syllabus === syl;
+      const matchTopic = topic === "all" || p.topic === topic;
+      const matchSearch =
+        !query ||
+        p.title.toLowerCase().includes(query) ||
+        p.aim.toLowerCase().includes(query) ||
+        p.topic.toLowerCase().includes(query);
+      return matchSyl && matchTopic && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+      practicalsListEl.innerHTML = `<p class="muted">No practical programs match your filter.</p>`;
+      return;
+    }
+
+    practicalsListEl.innerHTML = "";
+    filtered.forEach(p => {
+      const isDone = practicedSet.has(p.id);
+      const card = document.createElement("div");
+      card.className = `practical-card ${isDone ? "practiced" : ""}`;
+      card.innerHTML = `
+        <div class="practical-head">
+          <div>
+            <div class="practical-title">${escapeHtml(p.title)}</div>
+            <div style="margin-top:4px; display:flex; gap:6px;">
+              <span class="q-tag">${p.syllabus === "icse" ? "ICSE" : "Kerala SCERT"}</span>
+              <span class="q-tag q-tag-topic">${escapeHtml(p.topic)}</span>
+            </div>
+          </div>
+          <div class="practical-actions">
+            <label class="checkbox-label" style="font-size:0.84rem;">
+              <input type="checkbox" class="prac-done-chk" data-id="${p.id}" ${isDone ? "checked" : ""} />
+              <span>Practiced</span>
+            </label>
+            <button type="button" class="btn btn-outline btn-sm copy-prac-btn">Copy Java Code</button>
+          </div>
+        </div>
+        <p class="practical-aim"><strong>Aim:</strong> ${escapeHtml(p.aim)}</p>
+        <pre class="code-wrap"><code>${escapeHtml(p.code)}</code></pre>
+        <div class="practical-io-grid">
+          <div class="practical-io-box">
+            <strong>Sample Input</strong>
+            <pre>${escapeHtml(p.sampleInput)}</pre>
+          </div>
+          <div class="practical-io-box">
+            <strong>Sample Output</strong>
+            <pre>${escapeHtml(p.sampleOutput)}</pre>
+          </div>
+        </div>
+        <div class="review-explanation" style="margin-top:10px;">
+          <strong>Viva / Key Concept:</strong> ${escapeHtml(p.viva)}
+        </div>
+      `;
+
+      card.querySelector(".copy-prac-btn").addEventListener("click", async e => {
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(p.code);
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = "Copy Java Code"), 1800);
+        } catch {
+          alert("Copy failed. Please select and copy manually.");
+        }
+      });
+
+      card.querySelector(".prac-done-chk").addEventListener("change", e => {
+        const set = getPracticedIds();
+        if (e.target.checked) set.add(p.id);
+        else set.delete(p.id);
+        localStorage.setItem(STORAGE_PRACTICALS_KEY, JSON.stringify([...set]));
+        renderPracticals();
+      });
+
+      practicalsListEl.appendChild(card);
+    });
+  }
+
+  navPracticalsBtn.addEventListener("click", () => {
+    populatePracticalTopics();
+    renderPracticals();
+    showView("practicals");
+  });
+  backFromPracticalsBtn.addEventListener("click", () => showView("setup"));
+  pracSyllabusFilter.addEventListener("change", () => {
+    populatePracticalTopics();
+    renderPracticals();
+  });
+  pracTopicFilter.addEventListener("change", renderPracticals);
+  pracSearchInput.addEventListener("input", renderPracticals);
+
+  // ==================== ADMIN EVALUATION DASHBOARD ====================
+  function openAdminLogin() {
+    adminPasswordInput.value = "";
+    adminLoginError.classList.add("hidden");
+    adminLoginModal.classList.remove("hidden");
+  }
+
+  navAdminBtn.addEventListener("click", openAdminLogin);
+  openAdminLoginFromGate.addEventListener("click", openAdminLogin);
+  closeAdminLoginBtn.addEventListener("click", () => adminLoginModal.classList.add("hidden"));
+
+  adminLoginForm.addEventListener("submit", e => {
+    e.preventDefault();
+    if (adminPasswordInput.value === ADMIN_PASSWORD) {
+      adminLoginModal.classList.add("hidden");
+      renderAdminDashboard();
+      showView("admin");
+    } else {
+      adminLoginError.classList.remove("hidden");
+    }
+  });
+
+  adminExitBtn.addEventListener("click", () => {
+    showView(isPortalUnlocked ? "setup" : "auth");
+  });
+
+  function renderAdminDashboard() {
+    const attempts = getStoredAttempts();
+    admTotalAttempts.textContent = attempts.length;
+
+    const uniqueNames = new Set(attempts.map(a => a.candidateName.trim().toLowerCase()));
+    admUniqueStudents.textContent = `${uniqueNames.size} Unique Student${uniqueNames.size === 1 ? "" : "s"}`;
+
+    if (attempts.length === 0) {
+      admAvgScore.textContent = "0%";
+      admTopScore.textContent = "0%";
+      admTopStudent.textContent = "No attempts yet";
+      admWeakTopic.textContent = "—";
+      admTopicRadar.innerHTML = `<p class="muted">No student attempts recorded yet. Students can take an exam or you can click "Import Student Result".</p>`;
+      admStudentsTbody.innerHTML = `<tr><td colspan="8" class="muted" style="text-align:center;">No records found.</td></tr>`;
+      return;
+    }
+
+    const avgPct = Math.round(attempts.reduce((sum, a) => sum + a.percentage, 0) / attempts.length);
+    const best = attempts.reduce((top, a) => (a.percentage > top.percentage ? a : top), attempts[0]);
+    admAvgScore.textContent = `${avgPct}%`;
+    admTopScore.textContent = `${best.percentage}%`;
+    admTopStudent.textContent = `${best.candidateName} (${best.score}/${best.maxScore})`;
+
+    // Aggregate class-wide topic stats
+    const classTopics = {};
+    attempts.forEach(a => {
+      Object.entries(a.topicStats || {}).forEach(([topic, data]) => {
+        if (!classTopics[topic]) classTopics[topic] = { total: 0, correct: 0 };
+        classTopics[topic].total += data.total;
+        classTopics[topic].correct += data.correct;
+      });
+    });
+
+    const sortedTopics = Object.entries(classTopics)
+      .map(([topic, d]) => ({ topic, total: d.total, correct: d.correct, pct: Math.round((d.correct / d.total) * 100) }))
+      .sort((a, b) => a.pct - b.pct);
+
+    admWeakTopic.textContent = sortedTopics.length ? `${sortedTopics[0].topic} (${sortedTopics[0].pct}%)` : "—";
+
+    admTopicRadar.innerHTML = sortedTopics
+      .map(t => {
+        const barColor = t.pct < 60 ? "var(--st-not-answered)" : "var(--st-answered)";
+        return `
+          <div class="topic-stat-item">
+            <div class="topic-stat-top">
+              <span>${escapeHtml(t.topic)}</span>
+              <span>${t.correct}/${t.total} (${t.pct}%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${t.pct}%; background:${barColor};"></div>
+            </div>
+          </div>`;
+      })
+      .join("");
+
+    admStudentsTbody.innerHTML = "";
+    attempts.forEach(a => {
+      const dt = new Date(a.timestamp).toLocaleString();
+      const weakHtml =
+        a.weakTopics && a.weakTopics.length
+          ? a.weakTopics.map(t => `<span class="touchup-chip">${escapeHtml(t)}</span>`).join("")
+          : `<span class="touchup-chip touchup-ok">All Clear (&ge;60%)</span>`;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(a.candidateName)}</strong></td>
+        <td>${escapeHtml(dt)}</td>
+        <td>${escapeHtml(String(a.syllabus).toUpperCase())}</td>
+        <td><strong>${a.score}/${a.maxScore}</strong> (${a.percentage}%)</td>
+        <td>${a.accuracy}%</td>
+        <td>${formatTime(a.timeTakenSec)}</td>
+        <td>${weakHtml}</td>
+        <td><button class="btn btn-outline btn-sm view-stu-btn">View Report</button></td>
+      `;
+      tr.querySelector(".view-stu-btn").addEventListener("click", () => showStudentDetailModal(a));
+      admStudentsTbody.appendChild(tr);
+    });
+  }
+
+  function showStudentDetailModal(attempt) {
+    infoModalTitle.textContent = `Student Report — ${attempt.candidateName}`;
+    const topicRows = Object.entries(attempt.topicStats || {})
+      .map(([t, d]) => {
+        const pct = Math.round((d.correct / d.total) * 100);
+        const badge = pct < 60 ? `<span class="touchup-chip">Needs Touch-Up</span>` : `<span class="touchup-chip touchup-ok">Good</span>`;
+        return `<tr><td>${escapeHtml(t)}</td><td>${d.correct} / ${d.total}</td><td>${pct}%</td><td>${badge}</td></tr>`;
+      })
+      .join("");
+
+    infoModalBody.innerHTML = `
+      <p style="margin-bottom:10px;">
+        <strong>Score:</strong> ${attempt.score}/${attempt.maxScore} (${attempt.percentage}%) |
+        <strong>Accuracy:</strong> ${attempt.accuracy}% |
+        <strong>Time Taken:</strong> ${formatTime(attempt.timeTakenSec)}
+      </p>
+      <table class="admin-table">
+        <thead><tr><th>Topic</th><th>Correct</th><th>Score %</th><th>Status</th></tr></thead>
+        <tbody>${topicRows}</tbody>
+      </table>
+    `;
+    infoModal.classList.remove("hidden");
+  }
+
+  adminImportBtn.addEventListener("click", () => {
+    importFileInput.value = "";
+    importCodeInput.value = "";
+    importModal.classList.remove("hidden");
+  });
+  closeImportBtn.addEventListener("click", () => importModal.classList.add("hidden"));
+
+  confirmImportBtn.addEventListener("click", async () => {
+    try {
+      let jsonStr = "";
+      if (importFileInput.files.length > 0) {
+        jsonStr = await importFileInput.files[0].text();
+      } else if (importCodeInput.value.trim()) {
+        jsonStr = decodeURIComponent(escape(atob(importCodeInput.value.trim())));
+      } else {
+        alert("Please select a .json file or paste a Result Code.");
+        return;
+      }
+      const record = JSON.parse(jsonStr);
+      if (!record.candidateName || typeof record.score !== "number") {
+        throw new Error("Invalid format");
+      }
+      saveStoredAttempt(record);
+      importModal.classList.add("hidden");
+      renderAdminDashboard();
+    } catch {
+      alert("Could not import result. Please verify the JSON file or Result Code.");
+    }
+  });
+
+  adminExportCsvBtn.addEventListener("click", () => {
+    const attempts = getStoredAttempts();
+    if (attempts.length === 0) {
+      alert("No records to export.");
+      return;
+    }
+    const headers = ["Candidate", "Date", "Syllabus", "Score", "MaxScore", "Percentage", "Accuracy", "TimeSec", "TouchUpTopics"];
+    const rows = attempts.map(a => [
+      `"${a.candidateName.replace(/"/g, '""')}"`,
+      `"${a.timestamp}"`,
+      a.syllabus,
+      a.score,
+      a.maxScore,
+      a.percentage,
+      a.accuracy,
+      a.timeTakenSec,
+      `"${(a.weakTopics || []).join("; ")}"`
+    ]);
+    const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "student_exam_results.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  adminClearBtn.addEventListener("click", () => {
+    if (confirm("Are you sure you want to delete all stored student exam attempts on this browser?")) {
+      localStorage.removeItem(STORAGE_ATTEMPTS_KEY);
+      renderAdminDashboard();
+    }
+  });
 })();

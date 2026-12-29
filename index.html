@@ -3,35 +3,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Java ICSE &amp; Kerala Syllabus — NTA CBT Mock Exam Portal</title>
+  <title>Java ICSE &amp; Kerala Syllabus — NTA CBT Portal &amp; Practicals</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- ==================== VIEW 1: EXAM SETUP & LANDING ==================== -->
-  <section id="setup-view" class="view active">
+  <!-- ==================== VIEW 0: PASSWORD ACCESS GATE ==================== -->
+  <section id="auth-view" class="view active">
+    <header class="portal-topbar">
+      <div class="brand">
+        <div class="brand-badge">NTA CBT</div>
+        <div>
+          <h1>Java ICSE &amp; Kerala Syllabus Portal</h1>
+          <p class="subtitle">Protected Examination &amp; Practicals Portal</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <button id="open-admin-login-from-gate" class="btn btn-outline-light btn-sm">Admin Login</button>
+      </div>
+    </header>
+
+    <main class="auth-container">
+      <div class="auth-card">
+        <div class="auth-icon">🔒</div>
+        <h2>Portal Access Required</h2>
+        <p class="muted">Enter the access password provided by your instructor to enter the Java MCQ Exam &amp; Practicals Portal.</p>
+        <form id="portal-auth-form" class="auth-form">
+          <div class="form-group">
+            <label for="portal-password">Access Password</label>
+            <input type="password" id="portal-password" placeholder="Enter access password" required autocomplete="off" />
+          </div>
+          <p id="portal-auth-error" class="auth-error hidden">Incorrect password. Please try again.</p>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Unlock Portal &rarr;</button>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== VIEW 1: EXAM SETUP & PORTAL HOME ==================== -->
+  <section id="setup-view" class="view">
     <header class="portal-topbar">
       <div class="brand">
         <div class="brand-badge">NTA CBT</div>
         <div>
           <h1>Java Online Examination Portal</h1>
-          <p class="subtitle">ICSE &amp; Kerala Syllabus • Timed Mock Test</p>
+          <p class="subtitle">ICSE &amp; Kerala Syllabus • Timed Mock Test &amp; Practicals</p>
         </div>
       </div>
       <div class="topbar-meta">
-        <span class="pill">Static • GitHub Pages Ready</span>
+        <button id="nav-practicals-btn" class="btn btn-outline-light btn-sm">Java Practicals &amp; Programs</button>
+        <button id="nav-admin-btn" class="btn btn-outline-light btn-sm">Admin Panel</button>
+        <button id="lock-portal-btn" class="btn btn-outline-light btn-sm" title="Lock Portal">Lock</button>
       </div>
     </header>
 
     <main class="setup-container">
       <div class="setup-card">
         <h2>Configure Your Mock Examination</h2>
-        <p class="muted">Select your syllabus, test length, and timer mode to begin an NTA-style Computer Based Test.</p>
+        <p class="muted">Select your syllabus, number of questions, and exam duration (up to 3 hours) to begin an NTA-style Computer Based Test.</p>
 
         <form id="setup-form" class="setup-form">
           <div class="form-grid">
             <div class="form-group">
               <label for="candidate-name">Candidate Name</label>
-              <input type="text" id="candidate-name" placeholder="Enter your name" value="Student" maxlength="40" />
+              <input type="text" id="candidate-name" placeholder="Enter your full name" required maxlength="40" />
             </div>
 
             <div class="form-group">
@@ -53,10 +87,10 @@
             <div class="form-group">
               <label for="question-count">Number of Questions</label>
               <select id="question-count">
-                <option value="10">10 Questions (Quick Drill)</option>
-                <option value="20" selected>20 Questions (Standard)</option>
-                <option value="30">30 Questions (Half Mock)</option>
-                <option value="50">All Available (Full Mock)</option>
+                <option value="15">15 Questions (Quick Drill)</option>
+                <option value="30" selected>30 Questions (Standard)</option>
+                <option value="50">50 Questions (Half Mock)</option>
+                <option value="80">All Available (Full Mock)</option>
               </select>
             </div>
 
@@ -68,13 +102,27 @@
               </select>
             </div>
 
-            <div class="form-group" id="time-limit-group">
-              <label for="time-limit">Time Allocation</label>
+            <div class="form-group" id="overall-duration-group">
+              <label for="overall-duration">Exam Duration (Max 3 Hours)</label>
+              <select id="overall-duration">
+                <option value="900">15 Minutes</option>
+                <option value="1800">30 Minutes</option>
+                <option value="2700">45 Minutes</option>
+                <option value="3600" selected>1 Hour (60 Mins)</option>
+                <option value="5400">1.5 Hours (90 Mins)</option>
+                <option value="7200">2 Hours (120 Mins)</option>
+                <option value="10800">3 Hours (180 Mins — Max)</option>
+              </select>
+            </div>
+
+            <div class="form-group hidden" id="per-q-duration-group">
+              <label for="time-limit">Time Per Question</label>
               <select id="time-limit">
-                <option value="60">60 sec / question (Standard)</option>
-                <option value="45">45 sec / question (Fast)</option>
-                <option value="90">90 sec / question (Relaxed)</option>
                 <option value="30">30 sec / question (Sprint)</option>
+                <option value="45">45 sec / question (Fast)</option>
+                <option value="60" selected>60 sec / question (Standard)</option>
+                <option value="90">90 sec / question (Relaxed)</option>
+                <option value="120">120 sec / question (Extended)</option>
               </select>
             </div>
 
@@ -111,7 +159,7 @@
         <span class="nta-exam-name">General Instructions — Java Examination</span>
       </div>
       <div class="nta-header-right">
-        <button id="back-to-setup-btn" class="btn btn-outline btn-sm">&larr; Change Settings</button>
+        <button id="back-to-setup-btn" class="btn btn-outline-light btn-sm">&larr; Change Settings</button>
       </div>
     </header>
 
@@ -122,36 +170,20 @@
         <div class="instruction-block">
           <h3>1. General Information</h3>
           <ul>
-            <li>Total Questions: <strong id="inst-total-q">20</strong> | Total Time: <strong id="inst-total-time">20:00</strong> | Marking: <strong id="inst-marking">+1 / 0</strong></li>
-            <li>The clock has been set at the server and the countdown timer at the top right corner of your screen will display the remaining time available for you to complete the examination.</li>
+            <li>Total Questions: <strong id="inst-total-q">30</strong> | Total Time: <strong id="inst-total-time">01:00:00</strong> | Marking: <strong id="inst-marking">+1 / 0</strong></li>
+            <li>The countdown timer at the top right corner of your screen will display the remaining time available for you to complete the examination.</li>
             <li id="inst-timer-note">When the timer reaches zero, the examination will end by itself and your responses will be submitted automatically.</li>
           </ul>
         </div>
 
         <div class="instruction-block">
           <h3>2. Question Palette Symbols</h3>
-          <p>The Question Palette displayed on the right side of the screen will show the status of each question using one of the following symbols:</p>
           <div class="legend-grid">
-            <div class="legend-item">
-              <span class="q-badge status-not-visited">1</span>
-              <span>You have <strong>not visited</strong> the question yet.</span>
-            </div>
-            <div class="legend-item">
-              <span class="q-badge status-not-answered">2</span>
-              <span>You have <strong>not answered</strong> the question.</span>
-            </div>
-            <div class="legend-item">
-              <span class="q-badge status-answered">3</span>
-              <span>You have <strong>answered</strong> the question.</span>
-            </div>
-            <div class="legend-item">
-              <span class="q-badge status-marked">4</span>
-              <span>You have <strong>NOT answered</strong> the question, but have <strong>marked it for review</strong>.</span>
-            </div>
-            <div class="legend-item">
-              <span class="q-badge status-answered-marked">5</span>
-              <span>The question(s) <strong>"Answered and Marked for Review"</strong> will be considered for evaluation.</span>
-            </div>
+            <div class="legend-item"><span class="q-badge status-not-visited">1</span><span>You have <strong>not visited</strong> the question yet.</span></div>
+            <div class="legend-item"><span class="q-badge status-not-answered">2</span><span>You have <strong>not answered</strong> the question.</span></div>
+            <div class="legend-item"><span class="q-badge status-answered">3</span><span>You have <strong>answered</strong> the question.</span></div>
+            <div class="legend-item"><span class="q-badge status-marked">4</span><span><strong>Marked for review</strong> (not answered).</span></div>
+            <div class="legend-item"><span class="q-badge status-answered-marked">5</span><span><strong>Answered and Marked for Review</strong> (evaluated).</span></div>
           </div>
         </div>
 
@@ -159,9 +191,7 @@
           <h3>3. Navigating &amp; Answering a Question</h3>
           <ul>
             <li>Click on a question number in the Question Palette to jump directly to that question.</li>
-            <li>Click <strong>Save &amp; Next</strong> to save your answer for the current question and go to the next question.</li>
-            <li>Click <strong>Mark for Review &amp; Next</strong> to mark the question for review and move to the next question.</li>
-            <li>Click <strong>Clear Response</strong> to deselect your chosen option.</li>
+            <li>Click <strong>Save &amp; Next</strong> to save your answer and move to the next question.</li>
             <li>Keyboard shortcuts: <code>1</code>–<code>4</code> (or <code>A</code>–<code>D</code>) to select an option, <code>Enter</code> to Save &amp; Next.</li>
           </ul>
         </div>
@@ -169,7 +199,7 @@
         <div class="declaration-box">
           <label class="checkbox-label">
             <input type="checkbox" id="agree-checkbox" />
-            <span>I have read and understood the instructions. I agree that in case of not adhering to the examination rules, I shall be liable to disqualification. I am ready to begin the test.</span>
+            <span>I have read and understood the instructions and am ready to begin the test.</span>
           </label>
         </div>
 
@@ -182,7 +212,6 @@
 
   <!-- ==================== VIEW 3: NTA CBT EXAM INTERFACE ==================== -->
   <section id="exam-view" class="view">
-    <!-- Top NTA Bar -->
     <header class="nta-exam-header">
       <div class="nta-header-left">
         <span class="nta-logo">NTA CBT</span>
@@ -195,7 +224,7 @@
       <div class="nta-header-center">
         <div class="timer-box" id="overall-timer-box">
           <span class="timer-label">Time Left</span>
-          <span class="timer-value" id="overall-timer">20:00</span>
+          <span class="timer-value" id="overall-timer">01:00:00</span>
         </div>
         <div class="timer-box timer-box-secondary" id="question-timer-box">
           <span class="timer-label" id="q-timer-label">Q. Time</span>
@@ -204,21 +233,15 @@
       </div>
 
       <div class="nta-header-right">
-        <button id="open-qpaper-btn" class="btn btn-outline-light btn-sm" title="View all questions">Question Paper</button>
-        <button id="open-inst-modal-btn" class="btn btn-outline-light btn-sm" title="View instructions">Instructions</button>
+        <button id="open-qpaper-btn" class="btn btn-outline-light btn-sm">Question Paper</button>
+        <button id="open-inst-modal-btn" class="btn btn-outline-light btn-sm">Instructions</button>
       </div>
     </header>
 
-    <!-- Main Split Workspace -->
     <div class="exam-workspace">
-      <!-- Left: Question Panel -->
       <div class="question-panel">
-        <!-- Section / Filter Tabs -->
-        <div class="section-tabs" id="section-tabs">
-          <!-- Populated dynamically -->
-        </div>
+        <div class="section-tabs" id="section-tabs"></div>
 
-        <!-- Question Header -->
         <div class="question-meta-bar">
           <div class="q-number-title">
             <strong>Question No. <span id="q-current-num">1</span></strong>
@@ -228,19 +251,14 @@
           <div class="q-marking-info" id="q-marking-badge">Marks: +1 | Negative: 0</div>
         </div>
 
-        <!-- Question Body -->
         <div class="question-scroll-area">
           <div id="question-text" class="question-text"></div>
           <div id="question-code-wrap" class="code-wrap hidden">
             <pre><code id="question-code"></code></pre>
           </div>
-
-          <div id="options-container" class="options-container">
-            <!-- Options injected dynamically -->
-          </div>
+          <div id="options-container" class="options-container"></div>
         </div>
 
-        <!-- NTA Action Footer -->
         <div class="question-action-bar">
           <div class="action-left">
             <button id="save-next-btn" class="btn btn-success">Save &amp; Next</button>
@@ -255,7 +273,6 @@
         </div>
       </div>
 
-      <!-- Right: NTA Question Palette -->
       <aside class="palette-panel">
         <div class="candidate-strip">
           <div class="avatar-circle" id="candidate-avatar">S</div>
@@ -265,7 +282,6 @@
           </div>
         </div>
 
-        <!-- Status Summary -->
         <div class="palette-summary">
           <div class="summary-item"><span class="q-badge status-answered" id="count-answered">0</span> Answered</div>
           <div class="summary-item"><span class="q-badge status-not-answered" id="count-not-answered">0</span> Not Answered</div>
@@ -275,9 +291,7 @@
         </div>
 
         <div class="palette-section-title">Question Palette</div>
-        <div class="palette-grid" id="palette-grid">
-          <!-- Buttons 1..N injected dynamically -->
-        </div>
+        <div class="palette-grid" id="palette-grid"></div>
 
         <div class="palette-footer">
           <button id="submit-exam-btn" class="btn btn-primary btn-block">Submit Exam</button>
@@ -297,17 +311,18 @@
         </div>
       </div>
       <div class="topbar-meta">
+        <button id="download-result-btn" class="btn btn-outline-light btn-sm">Download Result (.json)</button>
+        <button id="copy-result-code-btn" class="btn btn-outline-light btn-sm">Copy Result Code</button>
         <button id="retake-same-btn" class="btn btn-outline-light btn-sm">Retake Test</button>
         <button id="new-test-btn" class="btn btn-primary btn-sm">New Configuration</button>
       </div>
     </header>
 
     <main class="result-container">
-      <!-- Score Cards -->
       <div class="score-cards-grid">
         <div class="stat-card stat-highlight">
           <div class="stat-label">Total Score</div>
-          <div class="stat-value" id="res-score">0 / 20</div>
+          <div class="stat-value" id="res-score">0 / 30</div>
           <div class="stat-sub" id="res-percentage">0%</div>
         </div>
         <div class="stat-card">
@@ -327,13 +342,12 @@
         </div>
       </div>
 
-      <!-- Topic Breakdown -->
       <div class="result-section-card">
-        <h3>Topic-Wise Performance</h3>
+        <h3>Topics Needing Touch-Up &amp; Topic-Wise Performance</h3>
+        <p id="touchup-banner" class="muted" style="margin-bottom:12px;"></p>
         <div id="topic-breakdown" class="topic-breakdown-list"></div>
       </div>
 
-      <!-- Detailed Question Review -->
       <div class="result-section-card">
         <div class="review-header">
           <h3>Question-by-Question Review &amp; Explanations</h3>
@@ -349,13 +363,118 @@
     </main>
   </section>
 
+  <!-- ==================== VIEW 5: JAVA PRACTICALS & PROGRAMS ==================== -->
+  <section id="practicals-view" class="view">
+    <header class="portal-topbar">
+      <div class="brand">
+        <div class="brand-badge">PRACTICALS</div>
+        <div>
+          <h1>Java Practicals &amp; Board Programs</h1>
+          <p class="subtitle">ICSE &amp; Kerala SCERT Lab Programs with Output &amp; Viva Notes</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <button id="back-from-practicals-btn" class="btn btn-primary btn-sm">&larr; Back to MCQ Exam</button>
+      </div>
+    </header>
+
+    <main class="practicals-container">
+      <div class="practicals-toolbar">
+        <div class="practicals-filters">
+          <select id="prac-syllabus-filter">
+            <option value="all">All Syllabi (ICSE + Kerala)</option>
+            <option value="icse">ICSE Practicals</option>
+            <option value="kerala">Kerala SCERT Practicals</option>
+          </select>
+          <select id="prac-topic-filter">
+            <option value="all">All Topics</option>
+          </select>
+          <input type="text" id="prac-search" placeholder="Search program (e.g. Palindrome, Sort, Matrix)..." />
+        </div>
+        <div class="prac-progress-pill" id="prac-progress-pill">0 / 0 Practiced</div>
+      </div>
+
+      <div id="practicals-list" class="practicals-list"></div>
+    </main>
+  </section>
+
+  <!-- ==================== VIEW 6: ADMIN EVALUATION DASHBOARD ==================== -->
+  <section id="admin-view" class="view">
+    <header class="portal-topbar">
+      <div class="brand">
+        <div class="brand-badge">ADMIN</div>
+        <div>
+          <h1>Admin Evaluation &amp; Student Analytics</h1>
+          <p class="subtitle">Track Attendance, Scores, and Topics Needing Touch-Up</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <button id="admin-import-btn" class="btn btn-outline-light btn-sm">Import Student Result</button>
+        <button id="admin-export-csv-btn" class="btn btn-outline-light btn-sm">Export CSV</button>
+        <button id="admin-clear-btn" class="btn btn-outline-light btn-sm">Clear Records</button>
+        <button id="admin-exit-btn" class="btn btn-primary btn-sm">&larr; Exit Admin</button>
+      </div>
+    </header>
+
+    <main class="result-container">
+      <div class="score-cards-grid">
+        <div class="stat-card stat-highlight">
+          <div class="stat-label">Total Attempts</div>
+          <div class="stat-value" id="adm-total-attempts">0</div>
+          <div class="stat-sub" id="adm-unique-students">0 Unique Students</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Average Score</div>
+          <div class="stat-value text-green" id="adm-avg-score">0%</div>
+          <div class="stat-sub">Across all attempts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Highest Score</div>
+          <div class="stat-value" id="adm-top-score">0%</div>
+          <div class="stat-sub" id="adm-top-student">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Top Touch-Up Topic</div>
+          <div class="stat-value text-red" id="adm-weak-topic" style="font-size:1.15rem;">—</div>
+          <div class="stat-sub">Lowest class accuracy</div>
+        </div>
+      </div>
+
+      <div class="result-section-card">
+        <h3>Class-Wide Topic Performance (Touch-Up Radar)</h3>
+        <div id="adm-topic-radar" class="topic-breakdown-list"></div>
+      </div>
+
+      <div class="result-section-card">
+        <h3>Student Exam Attempts</h3>
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Date &amp; Time</th>
+                <th>Syllabus</th>
+                <th>Score</th>
+                <th>Accuracy</th>
+                <th>Time Taken</th>
+                <th>Topics Needing Touch-Up (&lt;60%)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adm-students-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </section>
+
   <!-- ==================== MODALS ==================== -->
   <!-- Submit Confirmation Modal -->
   <div id="submit-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-backdrop"></div>
     <div class="modal-content">
       <h3>Submit Examination?</h3>
-      <p class="muted">Please review your attempt summary before final submission. You cannot change answers after submitting.</p>
+      <p class="muted">Please review your attempt summary before final submission.</p>
       <table class="summary-table">
         <tbody>
           <tr><td>Total Questions</td><td id="mod-total">0</td></tr>
@@ -373,19 +492,65 @@
     </div>
   </div>
 
-  <!-- Question Paper / Instructions Modal -->
+  <!-- Info / Question Paper / Student Detail Modal -->
   <div id="info-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-backdrop"></div>
     <div class="modal-content modal-lg">
       <div class="modal-header-row">
-        <h3 id="info-modal-title">Question Paper</h3>
+        <h3 id="info-modal-title">Details</h3>
         <button id="close-info-modal-btn" class="btn btn-outline btn-sm">&times; Close</button>
       </div>
       <div id="info-modal-body" class="modal-scroll-body"></div>
     </div>
   </div>
 
+  <!-- Admin Login Modal -->
+  <div id="admin-login-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header-row">
+        <h3>Admin Evaluation Access</h3>
+        <button id="close-admin-login-btn" class="btn btn-outline btn-sm">&times;</button>
+      </div>
+      <p class="muted" style="margin-bottom:12px;">Enter the separate Admin password to evaluate student attempts and topic touch-up reports.</p>
+      <form id="admin-login-form">
+        <div class="form-group" style="margin-bottom:12px;">
+          <label for="admin-password-input">Admin Password</label>
+          <input type="password" id="admin-password-input" placeholder="Enter admin password" required autocomplete="off" />
+        </div>
+        <p id="admin-login-error" class="auth-error hidden">Invalid admin password.</p>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary btn-block">Open Admin Dashboard</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import Student Result Modal -->
+  <div id="import-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header-row">
+        <h3>Import Student Result</h3>
+        <button id="close-import-btn" class="btn btn-outline btn-sm">&times;</button>
+      </div>
+      <p class="muted" style="margin-bottom:10px;">Upload a student's <code>.json</code> result file or paste their Result Code below.</p>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label for="import-file-input">Upload Result JSON File</label>
+        <input type="file" id="import-file-input" accept=".json" />
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label for="import-code-input">Or Paste Result Code</label>
+        <textarea id="import-code-input" rows="4" placeholder="Paste student result code here..." style="padding:8px; border:1px solid var(--border); border-radius:4px; font-family:monospace; font-size:0.82rem;"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="confirm-import-btn" class="btn btn-primary">Import Result</button>
+      </div>
+    </div>
+  </div>
+
   <script src="./questions.js"></script>
+  <script src="./practicals.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

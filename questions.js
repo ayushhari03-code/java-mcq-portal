@@ -546,5 +546,326 @@ const QUESTION_BANK = [
     options: ["malloc", "create", "new", "alloc"],
     answer: 2,
     explanation: "The 'new' operator instantiates a class by allocating memory on the heap and invoking the constructor."
+  },
+  // ==================== ADDITIONAL ICSE & KERALA MCQs (51-80) ====================
+  {
+    id: 51,
+    syllabus: "icse",
+    topic: "Operators & Expressions",
+    question: "What is the result of 17 % -5 in Java?",
+    options: ["2", "-2", "3", "-3"],
+    answer: 0,
+    explanation: "In Java, the sign of the modulus (%) result always matches the sign of the dividend (17), so 17 % -5 = 2."
+  },
+  {
+    id: 52,
+    syllabus: "icse",
+    topic: "Operators & Expressions",
+    question: "What is the output of the following bitwise expression?",
+    code: "System.out.println(5 & 3);",
+    options: ["7", "1", "6", "15"],
+    answer: 1,
+    explanation: "5 in binary is 0101 and 3 is 0011. Bitwise AND (0101 & 0011) = 0001 = 1."
+  },
+  {
+    id: 53,
+    syllabus: "icse",
+    topic: "Data Types & Casting",
+    question: "Which of the following causes a compilation error without explicit casting?",
+    options: ["int a = 'A';", "double d = 10;", "float f = 3.14;", "long l = 100;"],
+    answer: 2,
+    explanation: "3.14 is a double literal by default; assigning it to float requires 3.14f or (float) 3.14."
+  },
+  {
+    id: 54,
+    syllabus: "icse",
+    topic: "Data Types & Casting",
+    question: "What is the default value of a local variable declared inside a method in Java?",
+    options: ["0", "null", "false", "No default value (must be initialized before use)"],
+    answer: 3,
+    explanation: "Unlike instance/static fields, local variables in Java are not given default values and cause a compile error if read before initialization."
+  },
+  {
+    id: 55,
+    syllabus: "icse",
+    topic: "Math & Library Classes",
+    question: "What is the output of Math.round(-3.5) in Java?",
+    options: ["-4", "-3", "-4.0", "-3.0"],
+    answer: 1,
+    explanation: "Math.round(double) returns a long by computing Math.floor(x + 0.5). For -3.5: floor(-3.5 + 0.5) = floor(-3.0) = -3."
+  },
+  {
+    id: 56,
+    syllabus: "icse",
+    topic: "Math & Library Classes",
+    question: "What range of values does Math.random() return?",
+    options: ["0.0 to 1.0 inclusive", "0.0 (inclusive) to 1.0 (exclusive)", "1 to 100", "-1.0 to 1.0"],
+    answer: 1,
+    explanation: "Math.random() returns a double greater than or equal to 0.0 and strictly less than 1.0."
+  },
+  {
+    id: 57,
+    syllabus: "icse",
+    topic: "Math & Library Classes",
+    question: "What does Character.toUpperCase('9') return?",
+    options: ["Compilation Error", "'9'", "0", "Exception"],
+    answer: 1,
+    explanation: "If the character has no uppercase equivalent (like digits or symbols), Character.toUpperCase() returns the character unchanged."
+  },
+  {
+    id: 58,
+    syllabus: "icse",
+    topic: "String Handling",
+    question: "What is the output of the following String code?",
+    code: "String s = \"KERALA\";\nSystem.out.println(s.replace('A', 'O'));",
+    options: ["KEROLO", "KEROLA", "KERALO", "KERALA"],
+    answer: 0,
+    explanation: "replace('A', 'O') replaces all occurrences of 'A' with 'O', producing \"KEROLO\"."
+  },
+  {
+    id: 59,
+    syllabus: "icse",
+    topic: "String Handling",
+    question: "What does \"Hello\".concat(\"World\").length() return?",
+    options: ["5", "10", "11", "9"],
+    answer: 1,
+    explanation: "\"Hello\".concat(\"World\") produces \"HelloWorld\", which has 10 characters."
+  },
+  {
+    id: 60,
+    syllabus: "icse",
+    topic: "String Handling",
+    question: "Why are String objects called immutable in Java?",
+    options: [
+      "They cannot be printed",
+      "Once created, their character sequence cannot be modified in place",
+      "They cannot be passed to methods",
+      "They have no methods"
+    ],
+    answer: 1,
+    explanation: "Any operation like concat() or replace() creates a new String object rather than modifying the original String."
+  },
+  {
+    id: 61,
+    syllabus: "icse",
+    topic: "Conditional & Loops",
+    question: "Which loop is guaranteed to execute at least once even if the condition is initially false?",
+    options: ["for", "while", "do-while", "enhanced for-each"],
+    answer: 2,
+    explanation: "do-while checks the loop condition at the bottom (exit-controlled), so the body always runs at least once."
+  },
+  {
+    id: 62,
+    syllabus: "icse",
+    topic: "Conditional & Loops",
+    question: "What is the output of the following loop?",
+    code: "int p = 1;\nfor (int i = 1; i <= 4; i++) {\n  p *= i;\n}\nSystem.out.println(p);",
+    options: ["10", "16", "24", "120"],
+    answer: 2,
+    explanation: "This computes 4! = 1 * 2 * 3 * 4 = 24."
+  },
+  {
+    id: 63,
+    syllabus: "icse",
+    topic: "Arrays",
+    question: "In Bubble Sort on an array of n elements, how many passes are needed in the worst case?",
+    options: ["n", "n - 1", "n / 2", "log2(n)"],
+    answer: 1,
+    explanation: "After n - 1 passes, n - 1 elements are placed in their final positions, leaving the last element automatically sorted."
+  },
+  {
+    id: 64,
+    syllabus: "icse",
+    topic: "Arrays",
+    question: "What is the output of the following 2D array code?",
+    code: "int[][] a = {{1, 2}, {3, 4, 5}};\nSystem.out.println(a.length + \" \" + a[1].length);",
+    options: ["2 2", "2 3", "5 3", "3 2"],
+    answer: 1,
+    explanation: "a.length is the number of rows (2). a[1] is {3, 4, 5}, so a[1].length is 3."
+  },
+  {
+    id: 65,
+    syllabus: "icse",
+    topic: "Methods & Constructors",
+    question: "What is a method signature in Java?",
+    options: [
+      "Return type and method name",
+      "Method name and parameter list (types and order)",
+      "Access specifier and return type",
+      "Method body only"
+    ],
+    answer: 1,
+    explanation: "Java defines a method's signature as its name plus the number, types, and order of its parameters (return type is not part of the signature)."
+  },
+  {
+    id: 66,
+    syllabus: "icse",
+    topic: "Methods & Constructors",
+    question: "If a class defines a parameterized constructor and no default constructor, what happens on 'new MyClass();'?",
+    options: [
+      "Java supplies a default constructor anyway",
+      "Compilation Error: no-arg constructor not found",
+      "Runtime NullPointerException",
+      "Fields are set to -1"
+    ],
+    answer: 1,
+    explanation: "The compiler only generates a default no-arg constructor if the class defines NO constructors at all."
+  },
+  {
+    id: 67,
+    syllabus: "kerala",
+    topic: "Java Architecture & JVM",
+    question: "What is the role of the JIT (Just-In-Time) compiler inside the JVM?",
+    options: [
+      "Converts .java to .class",
+      "Compiles frequently executed bytecode into native machine code at runtime for speed",
+      "Checks syntax errors in the IDE",
+      "Manages HTML templates"
+    ],
+    answer: 1,
+    explanation: "The JIT compiler improves JVM performance by compiling hot bytecode paths into native machine instructions at runtime."
+  },
+  {
+    id: 68,
+    syllabus: "kerala",
+    topic: "Input & Packages",
+    question: "Which Scanner method reads an entire line of text including spaces?",
+    options: ["next()", "nextLine()", "nextString()", "readLine()"],
+    answer: 1,
+    explanation: "Scanner.next() stops at whitespace, whereas Scanner.nextLine() reads the entire line up to the newline character."
+  },
+  {
+    id: 69,
+    syllabus: "kerala",
+    topic: "Input & Packages",
+    question: "Which class from java.io is commonly used with InputStreamReader for buffered character input?",
+    options: ["Scanner", "BufferedReader", "PrintWriter", "FileOutputStream"],
+    answer: 1,
+    explanation: "BufferedReader (wrapping InputStreamReader(System.in)) reads text efficiently via readLine()."
+  },
+  {
+    id: 70,
+    syllabus: "kerala",
+    topic: "Inheritance & Polymorphism",
+    question: "Which statement is TRUE about Method Overriding in Java?",
+    options: [
+      "It happens within the same class with different parameters",
+      "The subclass redefines a superclass method with the same name and parameter list",
+      "Static methods can be overridden dynamically",
+      "Private methods are inherited and overridden"
+    ],
+    answer: 1,
+    explanation: "Method overriding occurs in a subclass when it provides a specific implementation for a method already defined in its parent class with the same signature."
+  },
+  {
+    id: 71,
+    syllabus: "kerala",
+    topic: "Inheritance & Polymorphism",
+    question: "In a subclass constructor, where must a call to super(...) be placed?",
+    options: [
+      "Anywhere in the constructor",
+      "As the very first statement in the constructor",
+      "As the last statement in the constructor",
+      "Inside a catch block"
+    ],
+    answer: 1,
+    explanation: "super(...) must be the first statement in a subclass constructor so the parent class state is initialized first."
+  },
+  {
+    id: 72,
+    syllabus: "kerala",
+    topic: "Access Specifiers",
+    question: "Which access specifier is the most restrictive in Java?",
+    options: ["public", "protected", "default", "private"],
+    answer: 3,
+    explanation: "'private' members are accessible only within the same class."
+  },
+  {
+    id: 73,
+    syllabus: "kerala",
+    topic: "Interfaces & Abstract Classes",
+    question: "By default, all variables declared inside a Java interface are:",
+    options: [
+      "private and mutable",
+      "public, static, and final",
+      "protected and transient",
+      "instance variables"
+    ],
+    answer: 1,
+    explanation: "Interface fields are implicitly public static final constants."
+  },
+  {
+    id: 74,
+    syllabus: "kerala",
+    topic: "Interfaces & Abstract Classes",
+    question: "Can an abstract class have concrete (non-abstract) methods and constructors?",
+    options: [
+      "No, only abstract methods are allowed",
+      "Yes, it can have both abstract and concrete methods as well as constructors",
+      "Only concrete methods, no constructors",
+      "Only static methods"
+    ],
+    answer: 1,
+    explanation: "An abstract class can contain abstract methods, concrete methods, fields, and constructors (invoked by subclass constructors)."
+  },
+  {
+    id: 75,
+    syllabus: "kerala",
+    topic: "Exception Handling",
+    question: "Which class is the root superclass of all Exceptions and Errors in Java?",
+    options: ["Exception", "RuntimeException", "Throwable", "ObjectError"],
+    answer: 2,
+    explanation: "java.lang.Throwable is the superclass of both Error and Exception."
+  },
+  {
+    id: 76,
+    syllabus: "kerala",
+    topic: "Exception Handling",
+    question: "Which of the following is an Unchecked (Runtime) Exception in Java?",
+    options: ["IOException", "SQLException", "NullPointerException", "ClassNotFoundException"],
+    answer: 2,
+    explanation: "NullPointerException extends RuntimeException, so it is unchecked at compile time."
+  },
+  {
+    id: 77,
+    syllabus: "kerala",
+    topic: "Static & Memory",
+    question: "Can a static method directly access a non-static (instance) variable?",
+    options: [
+      "Yes, always",
+      "No, a static method has no 'this' reference and needs an object instance",
+      "Yes, if the variable is public",
+      "Only inside main()"
+    ],
+    answer: 1,
+    explanation: "Static methods belong to the class, not an object, so they cannot directly access instance variables without an object reference."
+  },
+  {
+    id: 78,
+    syllabus: "kerala",
+    topic: "OOP Principles",
+    question: "Which OOP concept allows a single interface or method name to represent different underlying forms?",
+    options: ["Encapsulation", "Polymorphism", "Modularity", "Data Hiding"],
+    answer: 1,
+    explanation: "Polymorphism ('many forms') is achieved via method overloading (compile-time) and method overriding (runtime)."
+  },
+  {
+    id: 79,
+    syllabus: "icse",
+    topic: "OOP Principles",
+    question: "What is the process of hiding implementation details and showing only essential features to the user?",
+    options: ["Abstraction", "Inheritance", "Instantiation", "Overloading"],
+    answer: 0,
+    explanation: "Abstraction focuses on what an object does rather than how it does it (achieved via abstract classes and interfaces)."
+  },
+  {
+    id: 80,
+    syllabus: "kerala",
+    topic: "Arrays",
+    question: "What is the output of the following enhanced for-each loop?",
+    code: "int[] nums = {3, 6, 9};\nint total = 0;\nfor (int n : nums) total += n;\nSystem.out.println(total);",
+    options: ["9", "18", "369", "Compilation Error"],
+    answer: 1,
+    explanation: "The enhanced for loop iterates through 3, 6, and 9, summing them to 18."
   }
 ];

@@ -994,3 +994,212 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==================== VIEW 0: PASSWORD GATE ==================== */
+.auth-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+}
+
+.auth-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+  max-width: 430px;
+  width: 100%;
+  padding: 32px 28px;
+  text-align: center;
+}
+
+.auth-icon {
+  font-size: 2.2rem;
+  margin-bottom: 8px;
+}
+
+.auth-card h2 {
+  color: var(--nta-navy);
+  margin-bottom: 6px;
+}
+
+.auth-form {
+  margin-top: 20px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-error {
+  color: var(--st-not-answered);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* ==================== JAVA PRACTICALS & PROGRAMS ==================== */
+.practicals-container {
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.practicals-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #fff;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-light);
+}
+
+.practicals-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1;
+}
+
+.practicals-filters select,
+.practicals-filters input {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+.practicals-filters input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.prac-progress-pill {
+  background: var(--nta-sky);
+  color: var(--nta-navy);
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.practicals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.practical-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--nta-blue);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.practical-card.practiced {
+  border-left-color: var(--st-answered);
+}
+
+.practical-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.practical-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--nta-navy);
+}
+
+.practical-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.practical-aim {
+  font-size: 0.94rem;
+  margin-bottom: 12px;
+  color: #334155;
+}
+
+.practical-io-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.practical-io-box {
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-size: 0.86rem;
+}
+
+.practical-io-box pre {
+  font-family: 'Consolas', 'Courier New', monospace;
+  margin-top: 4px;
+  white-space: pre-wrap;
+  color: #0f172a;
+}
+
+/* ==================== ADMIN DASHBOARD ==================== */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-light);
+  text-align: left;
+  vertical-align: top;
+}
+
+.admin-table th {
+  background: #f8fafc;
+  color: var(--nta-navy);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.touchup-chip {
+  display: inline-block;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  margin: 2px 4px 2px 0;
+}
+
+.touchup-ok {
+  background: #f0fdf4;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
