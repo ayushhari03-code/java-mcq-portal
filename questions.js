@@ -867,5 +867,421 @@ const QUESTION_BANK = [
     options: ["9", "18", "369", "Compilation Error"],
     answer: 1,
     explanation: "The enhanced for loop iterates through 3, 6, and 9, summing them to 18."
+  },
+  // ==================== ICSE PREVIOUS-YEAR PATTERN MCQs (81-120) ====================
+  {
+    id: 81,
+    syllabus: "icse",
+    topic: "OOP Principles",
+    question: "Assertion (A): In Java, a class is a blueprint or prototype from which objects are created.\nReason (R): Objects are instances of a class and occupy memory when instantiated with 'new'.",
+    options: [
+      "Both A and R are true and R is the correct explanation of A",
+      "Both A and R are true but R is NOT the correct explanation of A",
+      "A is true but R is false",
+      "A is false but R is true"
+    ],
+    answer: 0,
+    explanation: "A class defines the structure (blueprint), and 'new' creates an object (instance) of that class in heap memory."
+  },
+  {
+    id: 82,
+    syllabus: "icse",
+    topic: "Data Types & Casting",
+    question: "Arrange the following primitive data types in ascending order of their size in bytes: int, byte, double, char",
+    options: [
+      "byte < char < int < double",
+      "char < byte < int < double",
+      "byte < int < char < double",
+      "int < byte < char < double"
+    ],
+    answer: 0,
+    explanation: "byte = 1 byte, char = 2 bytes, int = 4 bytes, double = 8 bytes."
+  },
+  {
+    id: 83,
+    syllabus: "icse",
+    topic: "Data Types & Casting",
+    question: "What is the output of the following Java statement?",
+    code: "char ch = 'F';\nint m = ch;\nm = m + 5;\nSystem.out.println(m + \" \" + (char) m);",
+    options: ["75 K", "70 F", "75 J", "F5 K"],
+    answer: 0,
+    explanation: "'F' has ASCII/Unicode 70. m = 70 + 5 = 75. (char)75 is 'K'. Output: 75 K."
+  },
+  {
+    id: 84,
+    syllabus: "icse",
+    topic: "Operators & Expressions",
+    question: "Evaluate the expression when int a = 4, b = 3:",
+    code: "a += a++ + ++b + --a;",
+    options: ["15", "16", "14", "17"],
+    answer: 1,
+    explanation: "a = 4 + (4 [a becomes 5] + 4 [b becomes 4] + 4 [a becomes 4]) = 4 + 12 = 16."
+  },
+  {
+    id: 85,
+    syllabus: "icse",
+    topic: "Operators & Expressions",
+    question: "What is the output of the following nested ternary operator?",
+    code: "int x = 75;\nString grade = (x >= 90) ? \"A\" : (x >= 70) ? \"B\" : \"C\";\nSystem.out.println(grade);",
+    options: ["A", "B", "C", "Compilation Error"],
+    answer: 1,
+    explanation: "75 >= 90 is false, so it evaluates (75 >= 70) which is true, returning \"B\"."
+  },
+  {
+    id: 86,
+    syllabus: "icse",
+    topic: "Math & Library Classes",
+    question: "What is the output of Math.cbrt(-27) + Math.abs(-3.5)?",
+    options: ["0.5", "-0.5", "6.5", "-6.5"],
+    answer: 0,
+    explanation: "Math.cbrt(-27) is -3.0, and Math.abs(-3.5) is 3.5. -3.0 + 3.5 = 0.5."
+  },
+  {
+    id: 87,
+    syllabus: "icse",
+    topic: "Math & Library Classes",
+    question: "What does Math.rint(7.5) + Math.rint(8.5) return?",
+    options: ["16.0", "15.0", "17.0", "16"],
+    answer: 0,
+    explanation: "Math.rint rounds ties to the nearest even integer: rint(7.5) = 8.0 and rint(8.5) = 8.0. Sum = 16.0."
+  },
+  {
+    id: 88,
+    syllabus: "icse",
+    topic: "Math & Library Classes",
+    question: "What is the output of the following code?",
+    code: "double x = -5.8;\nSystem.out.println(Math.ceil(x) + \" \" + Math.round(x));",
+    options: ["-5.0 -6", "-6.0 -6", "-5.0 -5", "-6.0 -5"],
+    answer: 0,
+    explanation: "Math.ceil(-5.8) = -5.0. Math.round(-5.8) = floor(-5.8 + 0.5) = floor(-5.3) = -6."
+  },
+  {
+    id: 89,
+    syllabus: "icse",
+    topic: "Math & Library Classes",
+    question: "Which expression generates a random integer between 1 and 6 (inclusive), like a dice roll?",
+    options: [
+      "(int)(Math.random() * 6)",
+      "(int)(Math.random() * 6) + 1",
+      "(int)(Math.random() * 5) + 1",
+      "Math.round(Math.random() * 6)"
+    ],
+    answer: 1,
+    explanation: "Math.random() * 6 gives [0.0, 6.0). Casting to int gives 0..5, and adding 1 shifts it to 1..6."
+  },
+  {
+    id: 90,
+    syllabus: "icse",
+    topic: "Math & Library Classes",
+    question: "What is the output of the following wrapper class code?",
+    code: "String a = \"45\", b = \"55\";\nSystem.out.println(Integer.parseInt(a) + b);",
+    options: ["100", "4555", "Compilation Error", "90"],
+    answer: 1,
+    explanation: "Integer.parseInt(\"45\") is int 45, but b is String \"55\". int + String performs concatenation: \"4555\"."
+  },
+  {
+    id: 91,
+    syllabus: "icse",
+    topic: "Math & Library Classes",
+    question: "What does Character.isWhitespace('\\t') return?",
+    options: ["false", "true", "0", "Compilation Error"],
+    answer: 1,
+    explanation: "'\\t' (tab) is recognized by Java as a whitespace character, so Character.isWhitespace('\\t') returns true."
+  },
+  {
+    id: 92,
+    syllabus: "icse",
+    topic: "String Handling",
+    question: "What is the output of the following ICSE String expression?",
+    code: "String s = \"ACHIEVEMENT\";\nSystem.out.println(s.replace('E', 'A').substring(2, 6));",
+    options: ["HIAV", "HIEV", "CHIA", "IAVE"],
+    answer: 0,
+    explanation: "s.replace('E', 'A') gives \"ACHIAVAMANT\". substring(2, 6) takes indices 2 to 5, which is \"HIAV\"."
+  },
+  {
+    id: 93,
+    syllabus: "icse",
+    topic: "String Handling",
+    question: "What is the output of:",
+    code: "System.out.println(\"DELHI\".compareTo(\"DENTAL\"));",
+    options: ["-2", "2", "-1", "0"],
+    answer: 0,
+    explanation: "'D'=='D', 'E'=='E', then 'L' (76) - 'N' (78) = -2."
+  },
+  {
+    id: 94,
+    syllabus: "icse",
+    topic: "String Handling",
+    question: "What does \"  ICSE Java  \".trim().length() return?",
+    options: ["13", "9", "11", "10"],
+    answer: 1,
+    explanation: "trim() removes the 2 leading and 2 trailing spaces, leaving \"ICSE Java\" which has 9 characters."
+  },
+  {
+    id: 95,
+    syllabus: "icse",
+    topic: "String Handling",
+    question: "What is the output of:",
+    code: "String s = \"BENCHMARK\";\nSystem.out.println(s.startsWith(\"BEN\") + \" \" + s.endsWith(\"mark\"));",
+    options: ["true true", "true false", "false true", "false false"],
+    answer: 1,
+    explanation: "startsWith(\"BEN\") is true; endsWith(\"mark\") is false because String comparison is case-sensitive."
+  },
+  {
+    id: 96,
+    syllabus: "icse",
+    topic: "String Handling",
+    question: "What will be the output of the following code?",
+    code: "String s = \"APPLICATION\";\nSystem.out.println(s.indexOf('P') + s.lastIndexOf('P'));",
+    options: ["1", "2", "3", "4"],
+    answer: 2,
+    explanation: "First 'P' is at index 1; second/last 'P' is at index 2. 1 + 2 = 3."
+  },
+  {
+    id: 97,
+    syllabus: "icse",
+    topic: "String Handling",
+    question: "What does \"JAVA\".equalsIgnoreCase(\"java\") return?",
+    options: ["0", "1", "true", "false"],
+    answer: 2,
+    explanation: "equalsIgnoreCase() returns a boolean (true) when characters match ignoring case."
+  },
+  {
+    id: 98,
+    syllabus: "icse",
+    topic: "Conditional & Loops",
+    question: "How many times does the inner loop execute in total?",
+    code: "for (int i = 1; i <= 4; i++) {\n  for (int j = 1; j <= i; j++) {\n    System.out.print(\"*\");\n  }\n}",
+    options: ["4", "8", "10", "16"],
+    answer: 2,
+    explanation: "1 + 2 + 3 + 4 = 10 times."
+  },
+  {
+    id: 99,
+    syllabus: "icse",
+    topic: "Conditional & Loops",
+    question: "What is the output of this while loop?",
+    code: "int n = 5, f = 1;\nwhile (n > 1) {\n  f *= n;\n  n -= 2;\n}\nSystem.out.println(f);",
+    options: ["120", "15", "20", "5"],
+    answer: 1,
+    explanation: "n=5: f=5, n=3. n=3: f=15, n=1. Loop ends (1 > 1 is false). Output: 15."
+  },
+  {
+    id: 100,
+    syllabus: "icse",
+    topic: "Conditional & Loops",
+    question: "Which jump statement terminates only the innermost enclosing loop or switch?",
+    options: ["return", "continue", "break", "System.exit(0)"],
+    answer: 2,
+    explanation: "'break' exits only the innermost loop or switch block, whereas System.exit(0) terminates the entire JVM."
+  },
+  {
+    id: 101,
+    syllabus: "icse",
+    topic: "Conditional & Loops",
+    question: "What is the output of the following code?",
+    code: "int x = 1;\nswitch (x + 1) {\n  case 1: System.out.print(\"A\"); break;\n  case 2: System.out.print(\"B\"); break;\n  default: System.out.print(\"C\");\n}",
+    options: ["A", "B", "C", "AB"],
+    answer: 1,
+    explanation: "x + 1 = 2, which matches case 2 and prints 'B', then break exits."
+  },
+  {
+    id: 102,
+    syllabus: "icse",
+    topic: "Arrays",
+    question: "What is the total size in bytes of the array: double[] arr = new double[5];?",
+    options: ["20 bytes", "40 bytes", "10 bytes", "80 bytes"],
+    answer: 1,
+    explanation: "Each double occupies 8 bytes; 5 * 8 = 40 bytes."
+  },
+  {
+    id: 103,
+    syllabus: "icse",
+    topic: "Arrays",
+    question: "Which sorting algorithm repeatedly finds the minimum element from the unsorted part and puts it at the beginning?",
+    options: ["Bubble Sort", "Selection Sort", "Insertion Sort", "Quick Sort"],
+    answer: 1,
+    explanation: "Selection Sort selects the smallest (or largest) remaining element in each pass and swaps it into its correct position."
+  },
+  {
+    id: 104,
+    syllabus: "icse",
+    topic: "Arrays",
+    question: "What is the output of the following array snippet?",
+    code: "int[] a = {10, 20, 30, 40, 50};\nSystem.out.println(a[1] + a[3] - a[0]);",
+    options: ["50", "60", "40", "70"],
+    answer: 0,
+    explanation: "a[1]=20, a[3]=40, a[0]=10. 20 + 40 - 10 = 50."
+  },
+  {
+    id: 105,
+    syllabus: "icse",
+    topic: "Arrays",
+    question: "In a 2D array int[][] x = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}; what is x[2][1]?",
+    options: ["6", "8", "5", "7"],
+    answer: 1,
+    explanation: "Row index 2 is {7, 8, 9}; column index 1 in that row is 8."
+  },
+  {
+    id: 106,
+    syllabus: "icse",
+    topic: "Methods & Constructors",
+    question: "A method that does not modify the state of the object it receives/belongs to is called a:",
+    options: ["Impure method", "Pure method (Accessor)", "Mutator method", "Constructor"],
+    answer: 1,
+    explanation: "In ICSE terminology, a Pure method (accessor) returns a value without changing the object's state; an Impure method (mutator) modifies state."
+  },
+  {
+    id: 107,
+    syllabus: "icse",
+    topic: "Methods & Constructors",
+    question: "Assertion (A): A constructor cannot be declared with a return type like int or void.\nReason (R): A constructor is automatically called to initialize a newly created object.",
+    options: [
+      "Both A and R are true and R is the correct explanation of A",
+      "Both A and R are true but R is NOT the correct explanation of A",
+      "A is true but R is false",
+      "A is false but R is true"
+    ],
+    answer: 0,
+    explanation: "Constructors initialize new objects and implicitly return the created instance, so no return type is permitted."
+  },
+  {
+    id: 108,
+    syllabus: "icse",
+    topic: "Methods & Constructors",
+    question: "Which of the following is a valid prototype of a method named 'check' taking an int and char and returning boolean?",
+    options: [
+      "void check(int a, char b)",
+      "boolean check(int a, char b)",
+      "check(int, char) : boolean",
+      "public check(int a, char b)"
+    ],
+    answer: 1,
+    explanation: "A method prototype specifies return type, method name, and parameter list: boolean check(int a, char b)."
+  },
+  {
+    id: 109,
+    syllabus: "icse",
+    topic: "OOP Principles",
+    question: "In Java, creating multiple objects of a class is known as:",
+    options: ["Encapsulation", "Instantiation", "Polymorphism", "Overloading"],
+    answer: 1,
+    explanation: "Instantiation is the process of creating an instance (object) of a class using the 'new' keyword."
+  },
+  {
+    id: 110,
+    syllabus: "icse",
+    topic: "Data Types & Casting",
+    question: "What is the escape sequence used to print a double quote (\") inside a String literal in Java?",
+    options: ["/'", "\\\"", "\\'", "\"\""],
+    answer: 1,
+    explanation: "\\\" is the escape sequence for a double quotation mark."
+  },
+  {
+    id: 111,
+    syllabus: "icse",
+    topic: "Operators & Expressions",
+    question: "Which operator has the highest precedence among the following in Java?",
+    options: ["+", "=", "++ (postfix)", "&&"],
+    answer: 2,
+    explanation: "Postfix ++/-- has higher precedence than multiplicative, additive (+), logical AND (&&), and assignment (=)."
+  },
+  {
+    id: 112,
+    syllabus: "icse",
+    topic: "Math & Library Classes",
+    question: "What is the output of Math.max(Math.min(12, 8), 10)?",
+    options: ["12", "8", "10", "10.0"],
+    answer: 2,
+    explanation: "Math.min(12, 8) returns int 8. Math.max(8, 10) returns int 10."
+  },
+  {
+    id: 113,
+    syllabus: "icse",
+    topic: "String Handling",
+    question: "What is the output of:",
+    code: "String s = \"KERALA\";\nSystem.out.println(s.charAt(s.length() - 1));",
+    options: ["K", "A", "L", "StringIndexOutOfBoundsException"],
+    answer: 1,
+    explanation: "length() is 6; charAt(5) is the last character 'A'."
+  },
+  {
+    id: 114,
+    syllabus: "icse",
+    topic: "Arrays",
+    question: "What exception is thrown if you access arr[5] on an array of length 5?",
+    options: [
+      "NullPointerException",
+      "ArrayIndexOutOfBoundsException",
+      "NumberFormatException",
+      "ArithmeticException"
+    ],
+    answer: 1,
+    explanation: "Valid indices for length 5 are 0 to 4. Index 5 throws ArrayIndexOutOfBoundsException."
+  },
+  {
+    id: 115,
+    syllabus: "icse",
+    topic: "Conditional & Loops",
+    question: "Which of the following is an infinite loop?",
+    options: [
+      "for (int i = 0; i < 5; i++)",
+      "for (;;)",
+      "while (false)",
+      "do { } while (false);"
+    ],
+    answer: 1,
+    explanation: "for (;;) has no termination condition (defaults to true), so it runs infinitely unless broken."
+  },
+  {
+    id: 116,
+    syllabus: "icse",
+    topic: "Methods & Constructors",
+    question: "What is the return type of a method that does not return any value?",
+    options: ["null", "empty", "void", "none"],
+    answer: 2,
+    explanation: "'void' indicates that a method performs an action without returning a value."
+  },
+  {
+    id: 117,
+    syllabus: "icse",
+    topic: "Data Types & Casting",
+    question: "Convert the mathematical expression √(a² + b²) into a valid Java expression:",
+    options: [
+      "Math.sqrt(a^2 + b^2)",
+      "Math.sqrt(Math.pow(a, 2) + Math.pow(b, 2))",
+      "sqrt(a*a + b*b)",
+      "Math.cbrt(a*a + b*b)"
+    ],
+    answer: 1,
+    explanation: "^ is bitwise XOR in Java, not exponentiation. Use Math.pow(a, 2) or a * a inside Math.sqrt()."
+  },
+  {
+    id: 118,
+    syllabus: "icse",
+    topic: "Operators & Expressions",
+    question: "What is the output of:",
+    code: "int x = 10;\nSystem.out.println(x > 5 && x < 8 || x == 10);",
+    options: ["true", "false", "10", "Compilation Error"],
+    answer: 0,
+    explanation: "(10 > 5 && 10 < 8) is false; false || (10 == 10) is true."
+  },
+  {
+    id: 119,
+    syllabus: "icse",
+    topic: "String Handling",
+    question: "What does Double.parseDouble(\"12.5\") * 2 evaluate to?",
+    options: ["25.0", "12.52", "25", "Compilation Error"],
+    answer: 0,
+    explanation: "Double.parseDouble(\"12.5\") returns double 12.5. Multiplying by 2 gives 25.0."
+  },
+  {
+    id: 120,
+    syllabus: "icse",
+    topic: "OOP Principles",
+    question: "Which keyword is used to define a constant variable whose value cannot be changed once assigned?",
+    options: ["static", "const", "final", "fixed"],
+    answer: 2,
+    explanation: "Java uses the 'final' keyword (not 'const') to declare constants."
   }
 ];

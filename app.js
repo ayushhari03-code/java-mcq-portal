@@ -1077,18 +1077,28 @@
     admTopScore.textContent = `${best.percentage}%`;
     admTopStudent.textContent = `${best.candidateName} (${best.score}/${best.maxScore})`;
 
-    // Aggregate class-wide topic stats
+    // Aggregate class-wide topic stats & track which students struggled per topic
     const classTopics = {};
     attempts.forEach(a => {
       Object.entries(a.topicStats || {}).forEach(([topic, data]) => {
-        if (!classTopics[topic]) classTopics[topic] = { total: 0, correct: 0 };
+        if (!classTopics[topic]) classTopics[topic] = { total: 0, correct: 0, weakStudents: [] };
         classTopics[topic].total += data.total;
         classTopics[topic].correct += data.correct;
+        const stuTopicPct = data.total > 0 ? Math.round((data.correct / data.total) * 100) : 100;
+        if (stuTopicPct < 60 && !classTopics[topic].weakStudents.includes(a.candidateName)) {
+          classTopics[topic].weakStudents.push(a.candidateName);
+        }
       });
     });
 
     const sortedTopics = Object.entries(classTopics)
-      .map(([topic, d]) => ({ topic, total: d.total, correct: d.correct, pct: Math.round((d.correct / d.total) * 100) }))
+      .map(([topic, d]) => ({
+        topic,
+        total: d.total,
+        correct: d.correct,
+        pct: Math.round((d.correct / d.total) * 100),
+        weakStudents: d.weakStudents
+      }))
       .sort((a, b) => a.pct - b.pct);
 
     admWeakTopic.textContent = sortedTopics.length ? `${sortedTopics[0].topic} (${sortedTopics[0].pct}%)` : "—";
@@ -1096,15 +1106,26 @@
     admTopicRadar.innerHTML = sortedTopics
       .map(t => {
         const barColor = t.pct < 60 ? "var(--st-not-answered)" : "var(--st-answered)";
+        const priorityTag =
+          t.pct < 40
+            ? `<span class="touchup-chip">Critical Focus</span>`
+            : t.pct < 60
+            ? `<span class="touchup-chip">Needs Touch-Up</span>`
+            : `<span class="touchup-chip touchup-ok">Strong</span>`;
+        const stuNote =
+          t.weakStudents.length > 0
+            ? `<div class="muted" style="font-size:0.78rem; margin-top:6px;">Focus Students: ${escapeHtml(t.weakStudents.join(", "))}</div>`
+            : "";
         return `
           <div class="topic-stat-item">
             <div class="topic-stat-top">
-              <span>${escapeHtml(t.topic)}</span>
+              <span>${escapeHtml(t.topic)} ${priorityTag}</span>
               <span>${t.correct}/${t.total} (${t.pct}%)</span>
             </div>
             <div class="progress-track">
               <div class="progress-fill" style="width:${t.pct}%; background:${barColor};"></div>
             </div>
+            ${stuNote}
           </div>`;
       })
       .join("");
@@ -1527,6 +1548,14 @@
     localStorage.setItem(STORAGE_SCHEDULES_KEY, JSON.stringify(list));
   }
 
+  let editingScheduleId = null;
+
+  function toLocalInputValue(isoStr) {
+    const d = new Date(isoStr);
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
   function renderScheduledLinksTable() {
     const list = getStoredSchedules();
     if (list.length === 0) {
@@ -1552,11 +1581,30 @@
         <td style="max-width:200px;">${escapeHtml(topicsStr)}</td>
         <td>${statusBadge}</td>
         <td style="white-space:nowrap;">
+          <button type="button" class="btn btn-outline btn-sm edit-row-sched">Edit</button>
           <button type="button" class="btn btn-outline btn-sm copy-row-link">Copy Link</button>
           <a href="${escapeHtml(item.url)}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;">Open</a>
           <button type="button" class="btn btn-outline btn-sm del-row-sched" style="color:var(--st-not-answered);">Delete</button>
         </td>
       `;
+
+      tr.querySelector(".edit-row-sched").addEventListener("click", () => {
+        editingScheduleId = item.id;
+        schedTitleInput.value = item.title;
+        schedTypeSelect.value = item.type || "mcq";
+        schedSyllabusSelect.value = item.syllabus || "all";
+        populateSchedTopics();
+        const topicSet = new Set(item.topics || []);
+        schedTopicsGrid.querySelectorAll("input[type='checkbox']").forEach(chk => {
+          chk.checked = topicSet.has(chk.value);
+        });
+        schedCountSelect.value = String(item.count || 30);
+        schedStartInput.value = toLocalInputValue(item.startIso);
+        schedDurationSelect.value = String(item.duration || 3600);
+        schedMarkingSelect.value = item.marking || "board";
+        schedForm.querySelector("button[type='submit']").textContent = "Update Scheduled Exam & Link";
+        schedForm.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
 
       tr.querySelector(".copy-row-link").addEventListener("click", async e => {
         const btn = e.currentTarget;
@@ -1640,11 +1688,20 @@
     schedGeneratedUrl.value = finalUrl;
     schedLinkBox.classList.remove("hidden");
 
-    saveStoredSchedule({
-      id: `sch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      ...payload,
-      url: finalUrl
-    });
+    if (editingScheduleId) {
+      const updated = getStoredSchedules().map(s =>
+        s.id === editingScheduleId ? { id: s.id, ...payload, url: finalUrl } : s
+      );
+      localStorage.setItem(STORAGE_SCHEDULES_KEY, JSON.stringify(updated));
+      editingScheduleId = null;
+      schedForm.querySelector("button[type='submit']").textContent = "Generate Scheduled Exam Link";
+    } else {
+      saveStoredSchedule({
+        id: `sch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        ...payload,
+        url: finalUrl
+      });
+    }
     renderScheduledLinksTable();
   });
 
