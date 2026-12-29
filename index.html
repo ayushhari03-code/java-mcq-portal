@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java ICSE &amp; Kerala Syllabus — NTA CBT Mock Exam Portal</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ==================== VIEW 1: EXAM SETUP & LANDING ==================== -->
+  <section id="setup-view" class="view active">
+    <header class="portal-topbar">
+      <div class="brand">
+        <div class="brand-badge">NTA CBT</div>
+        <div>
+          <h1>Java Online Examination Portal</h1>
+          <p class="subtitle">ICSE &amp; Kerala Syllabus • Timed Mock Test</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="pill">Static • GitHub Pages Ready</span>
+      </div>
+    </header>
+
+    <main class="setup-container">
+      <div class="setup-card">
+        <h2>Configure Your Mock Examination</h2>
+        <p class="muted">Select your syllabus, test length, and timer mode to begin an NTA-style Computer Based Test.</p>
+
+        <form id="setup-form" class="setup-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="candidate-name">Candidate Name</label>
+              <input type="text" id="candidate-name" placeholder="Enter your name" value="Student" maxlength="40" />
+            </div>
+
+            <div class="form-group">
+              <label for="syllabus-select">Syllabus Track</label>
+              <select id="syllabus-select">
+                <option value="all">Combined (ICSE + Kerala Syllabus)</option>
+                <option value="icse">ICSE Computer Applications (Java)</option>
+                <option value="kerala">Kerala SCERT Computer Science (Java)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="topic-select">Topic Filter</label>
+              <select id="topic-select">
+                <option value="all">All Topics</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="question-count">Number of Questions</label>
+              <select id="question-count">
+                <option value="10">10 Questions (Quick Drill)</option>
+                <option value="20" selected>20 Questions (Standard)</option>
+                <option value="30">30 Questions (Half Mock)</option>
+                <option value="50">All Available (Full Mock)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="timer-mode">Timer Mode</label>
+              <select id="timer-mode">
+                <option value="overall">Overall Exam Timer (NTA Standard)</option>
+                <option value="per-question">Per-Question Timed + Overall Timer</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="time-limit-group">
+              <label for="time-limit">Time Allocation</label>
+              <select id="time-limit">
+                <option value="60">60 sec / question (Standard)</option>
+                <option value="45">45 sec / question (Fast)</option>
+                <option value="90">90 sec / question (Relaxed)</option>
+                <option value="30">30 sec / question (Sprint)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="marking-scheme">Marking Scheme</label>
+              <select id="marking-scheme">
+                <option value="board">+1 Correct, 0 Wrong (ICSE / Kerala)</option>
+                <option value="nta">+4 Correct, -1 Wrong (NTA Pattern)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="shuffle-toggle">Question Order</label>
+              <select id="shuffle-toggle">
+                <option value="yes">Randomized (Recommended)</option>
+                <option value="no">Sequential by Topic</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setup-actions">
+            <button type="submit" class="btn btn-primary btn-lg">Proceed to Instructions &rarr;</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== VIEW 2: NTA INSTRUCTIONS ==================== -->
+  <section id="instructions-view" class="view">
+    <header class="nta-header">
+      <div class="nta-header-left">
+        <span class="nta-logo">NTA-STYLE CBT</span>
+        <span class="nta-exam-name">General Instructions — Java Examination</span>
+      </div>
+      <div class="nta-header-right">
+        <button id="back-to-setup-btn" class="btn btn-outline btn-sm">&larr; Change Settings</button>
+      </div>
+    </header>
+
+    <main class="instructions-container">
+      <div class="instructions-card">
+        <h2>Please read the instructions carefully</h2>
+
+        <div class="instruction-block">
+          <h3>1. General Information</h3>
+          <ul>
+            <li>Total Questions: <strong id="inst-total-q">20</strong> | Total Time: <strong id="inst-total-time">20:00</strong> | Marking: <strong id="inst-marking">+1 / 0</strong></li>
+            <li>The clock has been set at the server and the countdown timer at the top right corner of your screen will display the remaining time available for you to complete the examination.</li>
+            <li id="inst-timer-note">When the timer reaches zero, the examination will end by itself and your responses will be submitted automatically.</li>
+          </ul>
+        </div>
+
+        <div class="instruction-block">
+          <h3>2. Question Palette Symbols</h3>
+          <p>The Question Palette displayed on the right side of the screen will show the status of each question using one of the following symbols:</p>
+          <div class="legend-grid">
+            <div class="legend-item">
+              <span class="q-badge status-not-visited">1</span>
+              <span>You have <strong>not visited</strong> the question yet.</span>
+            </div>
+            <div class="legend-item">
+              <span class="q-badge status-not-answered">2</span>
+              <span>You have <strong>not answered</strong> the question.</span>
+            </div>
+            <div class="legend-item">
+              <span class="q-badge status-answered">3</span>
+              <span>You have <strong>answered</strong> the question.</span>
+            </div>
+            <div class="legend-item">
+              <span class="q-badge status-marked">4</span>
+              <span>You have <strong>NOT answered</strong> the question, but have <strong>marked it for review</strong>.</span>
+            </div>
+            <div class="legend-item">
+              <span class="q-badge status-answered-marked">5</span>
+              <span>The question(s) <strong>"Answered and Marked for Review"</strong> will be considered for evaluation.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="instruction-block">
+          <h3>3. Navigating &amp; Answering a Question</h3>
+          <ul>
+            <li>Click on a question number in the Question Palette to jump directly to that question.</li>
+            <li>Click <strong>Save &amp; Next</strong> to save your answer for the current question and go to the next question.</li>
+            <li>Click <strong>Mark for Review &amp; Next</strong> to mark the question for review and move to the next question.</li>
+            <li>Click <strong>Clear Response</strong> to deselect your chosen option.</li>
+            <li>Keyboard shortcuts: <code>1</code>–<code>4</code> (or <code>A</code>–<code>D</code>) to select an option, <code>Enter</code> to Save &amp; Next.</li>
+          </ul>
+        </div>
+
+        <div class="declaration-box">
+          <label class="checkbox-label">
+            <input type="checkbox" id="agree-checkbox" />
+            <span>I have read and understood the instructions. I agree that in case of not adhering to the examination rules, I shall be liable to disqualification. I am ready to begin the test.</span>
+          </label>
+        </div>
+
+        <div class="instructions-footer">
+          <button id="start-exam-btn" class="btn btn-success btn-lg" disabled>I am ready to begin</button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== VIEW 3: NTA CBT EXAM INTERFACE ==================== -->
+  <section id="exam-view" class="view">
+    <!-- Top NTA Bar -->
+    <header class="nta-exam-header">
+      <div class="nta-header-left">
+        <span class="nta-logo">NTA CBT</span>
+        <div class="exam-title-wrap">
+          <span class="nta-exam-name" id="exam-banner-title">Java ICSE &amp; Kerala Mock Test</span>
+          <span class="exam-sub-info" id="exam-banner-sub">Candidate: Student</span>
+        </div>
+      </div>
+
+      <div class="nta-header-center">
+        <div class="timer-box" id="overall-timer-box">
+          <span class="timer-label">Time Left</span>
+          <span class="timer-value" id="overall-timer">20:00</span>
+        </div>
+        <div class="timer-box timer-box-secondary" id="question-timer-box">
+          <span class="timer-label" id="q-timer-label">Q. Time</span>
+          <span class="timer-value" id="question-timer">00:00</span>
+        </div>
+      </div>
+
+      <div class="nta-header-right">
+        <button id="open-qpaper-btn" class="btn btn-outline-light btn-sm" title="View all questions">Question Paper</button>
+        <button id="open-inst-modal-btn" class="btn btn-outline-light btn-sm" title="View instructions">Instructions</button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <div class="exam-workspace">
+      <!-- Left: Question Panel -->
+      <div class="question-panel">
+        <!-- Section / Filter Tabs -->
+        <div class="section-tabs" id="section-tabs">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Question Header -->
+        <div class="question-meta-bar">
+          <div class="q-number-title">
+            <strong>Question No. <span id="q-current-num">1</span></strong>
+            <span class="q-tag" id="q-syllabus-tag">ICSE</span>
+            <span class="q-tag q-tag-topic" id="q-topic-tag">OOP</span>
+          </div>
+          <div class="q-marking-info" id="q-marking-badge">Marks: +1 | Negative: 0</div>
+        </div>
+
+        <!-- Question Body -->
+        <div class="question-scroll-area">
+          <div id="question-text" class="question-text"></div>
+          <div id="question-code-wrap" class="code-wrap hidden">
+            <pre><code id="question-code"></code></pre>
+          </div>
+
+          <div id="options-container" class="options-container">
+            <!-- Options injected dynamically -->
+          </div>
+        </div>
+
+        <!-- NTA Action Footer -->
+        <div class="question-action-bar">
+          <div class="action-left">
+            <button id="save-next-btn" class="btn btn-success">Save &amp; Next</button>
+            <button id="clear-btn" class="btn btn-outline">Clear Response</button>
+            <button id="save-mark-btn" class="btn btn-info">Save &amp; Mark for Review</button>
+            <button id="mark-next-btn" class="btn btn-purple">Mark for Review &amp; Next</button>
+          </div>
+          <div class="action-right">
+            <button id="prev-btn" class="btn btn-outline">&laquo; Back</button>
+            <button id="next-btn" class="btn btn-outline">Next &raquo;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: NTA Question Palette -->
+      <aside class="palette-panel">
+        <div class="candidate-strip">
+          <div class="avatar-circle" id="candidate-avatar">S</div>
+          <div>
+            <div class="candidate-name-display" id="palette-candidate-name">Student</div>
+            <div class="candidate-roll" id="palette-syllabus-label">ICSE &amp; Kerala Java</div>
+          </div>
+        </div>
+
+        <!-- Status Summary -->
+        <div class="palette-summary">
+          <div class="summary-item"><span class="q-badge status-answered" id="count-answered">0</span> Answered</div>
+          <div class="summary-item"><span class="q-badge status-not-answered" id="count-not-answered">0</span> Not Answered</div>
+          <div class="summary-item"><span class="q-badge status-not-visited" id="count-not-visited">0</span> Not Visited</div>
+          <div class="summary-item"><span class="q-badge status-marked" id="count-marked">0</span> Marked for Review</div>
+          <div class="summary-item summary-full"><span class="q-badge status-answered-marked" id="count-answered-marked">0</span> Answered &amp; Marked for Review</div>
+        </div>
+
+        <div class="palette-section-title">Question Palette</div>
+        <div class="palette-grid" id="palette-grid">
+          <!-- Buttons 1..N injected dynamically -->
+        </div>
+
+        <div class="palette-footer">
+          <button id="submit-exam-btn" class="btn btn-primary btn-block">Submit Exam</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: RESULT & REVIEW ==================== -->
+  <section id="result-view" class="view">
+    <header class="portal-topbar">
+      <div class="brand">
+        <div class="brand-badge">NTA CBT</div>
+        <div>
+          <h1>Examination Scorecard &amp; Solution Review</h1>
+          <p class="subtitle" id="result-subtitle">Candidate: Student</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <button id="retake-same-btn" class="btn btn-outline-light btn-sm">Retake Test</button>
+        <button id="new-test-btn" class="btn btn-primary btn-sm">New Configuration</button>
+      </div>
+    </header>
+
+    <main class="result-container">
+      <!-- Score Cards -->
+      <div class="score-cards-grid">
+        <div class="stat-card stat-highlight">
+          <div class="stat-label">Total Score</div>
+          <div class="stat-value" id="res-score">0 / 20</div>
+          <div class="stat-sub" id="res-percentage">0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Correct</div>
+          <div class="stat-value text-green" id="res-correct">0</div>
+          <div class="stat-sub" id="res-accuracy">Accuracy: 0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Incorrect</div>
+          <div class="stat-value text-red" id="res-wrong">0</div>
+          <div class="stat-sub" id="res-negative">Negative: 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Unattempted</div>
+          <div class="stat-value text-muted" id="res-unattempted">0</div>
+          <div class="stat-sub" id="res-time-taken">Time: 00:00</div>
+        </div>
+      </div>
+
+      <!-- Topic Breakdown -->
+      <div class="result-section-card">
+        <h3>Topic-Wise Performance</h3>
+        <div id="topic-breakdown" class="topic-breakdown-list"></div>
+      </div>
+
+      <!-- Detailed Question Review -->
+      <div class="result-section-card">
+        <div class="review-header">
+          <h3>Question-by-Question Review &amp; Explanations</h3>
+          <div class="review-filters" id="review-filters">
+            <button class="filter-chip active" data-filter="all">All</button>
+            <button class="filter-chip" data-filter="correct">Correct</button>
+            <button class="filter-chip" data-filter="wrong">Incorrect</button>
+            <button class="filter-chip" data-filter="unattempted">Unattempted</button>
+          </div>
+        </div>
+        <div id="review-list" class="review-list"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Submit Confirmation Modal -->
+  <div id="submit-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <h3>Submit Examination?</h3>
+      <p class="muted">Please review your attempt summary before final submission. You cannot change answers after submitting.</p>
+      <table class="summary-table">
+        <tbody>
+          <tr><td>Total Questions</td><td id="mod-total">0</td></tr>
+          <tr><td>Answered</td><td id="mod-answered" class="text-green">0</td></tr>
+          <tr><td>Not Answered</td><td id="mod-not-answered" class="text-red">0</td></tr>
+          <tr><td>Marked for Review (Unanswered)</td><td id="mod-marked">0</td></tr>
+          <tr><td>Answered &amp; Marked for Review (Evaluated)</td><td id="mod-ans-marked">0</td></tr>
+          <tr><td>Not Visited</td><td id="mod-not-visited">0</td></tr>
+        </tbody>
+      </table>
+      <div class="modal-actions">
+        <button id="cancel-submit-btn" class="btn btn-outline">Resume Test</button>
+        <button id="confirm-submit-btn" class="btn btn-primary">Confirm &amp; Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Question Paper / Instructions Modal -->
+  <div id="info-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-lg">
+      <div class="modal-header-row">
+        <h3 id="info-modal-title">Question Paper</h3>
+        <button id="close-info-modal-btn" class="btn btn-outline btn-sm">&times; Close</button>
+      </div>
+      <div id="info-modal-body" class="modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <script src="./questions.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
