@@ -1490,6 +1490,28 @@
   const schedGeneratedUrl = document.getElementById("sched-generated-url");
   const copySchedLinkBtn = document.getElementById("copy-sched-link-btn");
   const admSchedTbody = document.getElementById("adm-sched-tbody");
+  const importSchedUrlInput = document.getElementById("import-sched-url-input");
+  const importSchedUrlBtn = document.getElementById("import-sched-url-btn");
+
+  importSchedUrlBtn.addEventListener("click", () => {
+    const raw = importSchedUrlInput.value.trim();
+    if (!raw) return;
+    try {
+      const u = new URL(raw);
+      const param = u.searchParams.get("exam");
+      if (!param) throw new Error("Missing exam param");
+      const decoded = JSON.parse(decodeURIComponent(escape(atob(param))));
+      saveStoredSchedule({
+        id: `sch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        ...decoded,
+        url: raw
+      });
+      importSchedUrlInput.value = "";
+      renderScheduledLinksTable();
+    } catch {
+      alert("Invalid scheduled exam link. Please paste the full ?exam=... URL.");
+    }
+  });
 
   function getStoredSchedules() {
     try {
