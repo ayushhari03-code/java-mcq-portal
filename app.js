@@ -5,6 +5,7 @@
   const ADMIN_PASSWORD = "admin@ayushhari2003";
   const STORAGE_ATTEMPTS_KEY = "nta_java_attempts_v1";
   const STORAGE_PRACTICALS_KEY = "nta_java_practiced_v1";
+  const STORAGE_SCHEDULES_KEY = "nta_java_schedules_v1";
   const MAX_EXAM_SECONDS = 10800; // 3 hours
 
   // ==================== DOM ELEMENTS ====================
@@ -1053,6 +1054,7 @@
   });
 
   function renderAdminDashboard() {
+    renderScheduledLinksTable();
     const attempts = getStoredAttempts();
     admTotalAttempts.textContent = attempts.length;
 
@@ -1487,6 +1489,73 @@
   const schedLinkBox = document.getElementById("sched-link-box");
   const schedGeneratedUrl = document.getElementById("sched-generated-url");
   const copySchedLinkBtn = document.getElementById("copy-sched-link-btn");
+  const admSchedTbody = document.getElementById("adm-sched-tbody");
+
+  function getStoredSchedules() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_SCHEDULES_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function saveStoredSchedule(entry) {
+    const list = getStoredSchedules();
+    list.unshift(entry);
+    localStorage.setItem(STORAGE_SCHEDULES_KEY, JSON.stringify(list));
+  }
+
+  function renderScheduledLinksTable() {
+    const list = getStoredSchedules();
+    if (list.length === 0) {
+      admSchedTbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center;">No scheduled exams created yet.</td></tr>`;
+      return;
+    }
+
+    admSchedTbody.innerHTML = "";
+    list.forEach(item => {
+      const startMs = new Date(item.startIso).getTime();
+      const isLive = Date.now() >= startMs;
+      const statusBadge = isLive
+        ? `<span class="touchup-chip touchup-ok">Live / Started</span>`
+        : `<span class="touchup-chip" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">Upcoming</span>`;
+      const topicsStr = item.topics && item.topics.length ? item.topics.join(", ") : "All Topics";
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(item.title)}</strong></td>
+        <td>${item.type === "practical" ? "Practical" : "MCQ"} (${escapeHtml(String(item.syllabus).toUpperCase())})</td>
+        <td>${escapeHtml(new Date(startMs).toLocaleString())}</td>
+        <td>${formatTime(item.duration)}</td>
+        <td style="max-width:200px;">${escapeHtml(topicsStr)}</td>
+        <td>${statusBadge}</td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn btn-outline btn-sm copy-row-link">Copy Link</button>
+          <a href="${escapeHtml(item.url)}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;">Open</a>
+          <button type="button" class="btn btn-outline btn-sm del-row-sched" style="color:var(--st-not-answered);">Delete</button>
+        </td>
+      `;
+
+      tr.querySelector(".copy-row-link").addEventListener("click", async e => {
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(item.url);
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = "Copy Link"), 1800);
+        } catch {
+          prompt("Copy exam link:", item.url);
+        }
+      });
+
+      tr.querySelector(".del-row-sched").addEventListener("click", () => {
+        const updated = getStoredSchedules().filter(s => s.id !== item.id);
+        localStorage.setItem(STORAGE_SCHEDULES_KEY, JSON.stringify(updated));
+        renderScheduledLinksTable();
+      });
+
+      admSchedTbody.appendChild(tr);
+    });
+  }
 
   const schedViewTitle = document.getElementById("sched-view-title");
   const schedViewMeta = document.getElementById("sched-view-meta");
@@ -1545,8 +1614,16 @@
 
     const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
     const baseUrl = window.location.origin + window.location.pathname;
-    schedGeneratedUrl.value = `${baseUrl}?exam=${encodeURIComponent(encoded)}`;
+    const finalUrl = `${baseUrl}?exam=${encodeURIComponent(encoded)}`;
+    schedGeneratedUrl.value = finalUrl;
     schedLinkBox.classList.remove("hidden");
+
+    saveStoredSchedule({
+      id: `sch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      ...payload,
+      url: finalUrl
+    });
+    renderScheduledLinksTable();
   });
 
   copySchedLinkBtn.addEventListener("click", async () => {
