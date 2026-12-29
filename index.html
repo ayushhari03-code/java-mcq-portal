@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Java ICSE &amp; Kerala Syllabus — NTA CBT Portal &amp; Practicals</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <!-- ==================== VIEW 0: PASSWORD ACCESS GATE ==================== -->
@@ -591,6 +591,85 @@
       </div>
 
       <div class="result-section-card">
+        <h3>Schedule a Fixed-Time Exam &amp; Generate Student Link</h3>
+        <p class="muted" style="margin-bottom:14px;">Configure an exam with fixed start date/time and selected topics. Share the generated link with students—they can fill in their details and wait, but cannot start until the scheduled time.</p>
+        <form id="admin-schedule-form" class="setup-form" style="margin-top:0;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="sched-title">Exam Title</label>
+              <input type="text" id="sched-title" value="Java Scheduled Assessment" required maxlength="60" />
+            </div>
+            <div class="form-group">
+              <label for="sched-type">Exam Type</label>
+              <select id="sched-type">
+                <option value="mcq">MCQ Examination (NTA CBT)</option>
+                <option value="practical">Java Practical Exam (Timed Lab)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sched-syllabus">Syllabus Track</label>
+              <select id="sched-syllabus">
+                <option value="all">Combined (ICSE + Kerala)</option>
+                <option value="icse">ICSE Computer Applications</option>
+                <option value="kerala">Kerala SCERT Java</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sched-count">Questions / Programs Count</label>
+              <select id="sched-count">
+                <option value="2">2 (Practical Lab)</option>
+                <option value="5">5</option>
+                <option value="15">15</option>
+                <option value="30" selected>30</option>
+                <option value="50">50</option>
+                <option value="80">All Available</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sched-start">Scheduled Start Date &amp; Time</label>
+              <input type="datetime-local" id="sched-start" required />
+            </div>
+            <div class="form-group">
+              <label for="sched-duration">Exam Duration (Max 3 Hours)</label>
+              <select id="sched-duration">
+                <option value="900">15 Minutes</option>
+                <option value="1800">30 Minutes</option>
+                <option value="2700">45 Minutes</option>
+                <option value="3600" selected>1 Hour (60 Mins)</option>
+                <option value="5400">1.5 Hours (90 Mins)</option>
+                <option value="7200">2 Hours (120 Mins)</option>
+                <option value="10800">3 Hours (180 Mins — Max)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sched-marking">Marking Scheme (MCQ)</label>
+              <select id="sched-marking">
+                <option value="board">+1 Correct, 0 Wrong</option>
+                <option value="nta">+4 Correct, -1 Wrong</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:14px;">
+            <label>Select Topics (leave all unchecked for All Topics)</label>
+            <div id="sched-topics-grid" class="sched-topics-grid"></div>
+          </div>
+
+          <div class="setup-actions" style="justify-content:flex-start; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Generate Scheduled Exam Link</button>
+          </div>
+        </form>
+
+        <div id="sched-link-box" class="sched-link-box hidden">
+          <label style="font-size:0.85rem; font-weight:700; color:var(--nta-navy);">Shareable Student Exam Link:</label>
+          <div class="sched-link-row">
+            <input type="text" id="sched-generated-url" readonly />
+            <button type="button" id="copy-sched-link-btn" class="btn btn-success btn-sm">Copy Link</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-section-card">
         <h3>Class-Wide Topic Performance (Touch-Up Radar)</h3>
         <div id="adm-topic-radar" class="topic-breakdown-list"></div>
       </div>
@@ -614,6 +693,56 @@
             <tbody id="adm-students-tbody"></tbody>
           </table>
         </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== VIEW 7: SCHEDULED EXAM WAITING ROOM ==================== -->
+  <section id="scheduled-exam-view" class="view">
+    <header class="portal-topbar">
+      <div class="brand">
+        <div class="brand-badge">SCHEDULED</div>
+        <div>
+          <h1 id="sched-view-title">Scheduled Java Examination</h1>
+          <p class="subtitle" id="sched-view-meta">ICSE &amp; Kerala Syllabus</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <button id="sched-home-btn" class="btn btn-outline-light btn-sm">Portal Home</button>
+      </div>
+    </header>
+
+    <main class="setup-container">
+      <div class="setup-card" style="max-width:640px;">
+        <div class="sched-status-banner" id="sched-status-banner">
+          <div>
+            <div class="muted" style="font-size:0.8rem; text-transform:uppercase; font-weight:700;">Scheduled Start Time</div>
+            <div id="sched-start-display" style="font-size:1.1rem; font-weight:700; color:var(--nta-navy);">—</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="muted" style="font-size:0.8rem; text-transform:uppercase; font-weight:700;">Countdown</div>
+            <div id="sched-countdown-display" class="sched-countdown">00:00:00</div>
+          </div>
+        </div>
+
+        <div id="sched-details-summary" class="sched-details-box"></div>
+
+        <form id="sched-student-form" class="setup-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="sched-stu-name">Full Name</label>
+              <input type="text" id="sched-stu-name" placeholder="Enter your full name" required maxlength="40" />
+            </div>
+            <div class="form-group">
+              <label for="sched-stu-roll">Roll No. / Class</label>
+              <input type="text" id="sched-stu-roll" placeholder="e.g. 10-A / Roll 14" required maxlength="30" />
+            </div>
+          </div>
+          <div class="setup-actions" style="justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span id="sched-wait-msg" class="muted">Please wait until the scheduled start time to begin.</span>
+            <button type="submit" id="sched-start-btn" class="btn btn-success btn-lg" disabled>Locked Until Start Time</button>
+          </div>
+        </form>
       </div>
     </main>
   </section>
@@ -699,8 +828,8 @@
     </div>
   </div>
 
-  <script src="./questions.js"></script>
-  <script src="./practicals.js"></script>
-  <script src="./app.js"></script>
+  <script src="./questions.js?v=4"></script>
+  <script src="./practicals.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

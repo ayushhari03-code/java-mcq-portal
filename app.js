@@ -17,6 +17,7 @@
     practicals: document.getElementById("practicals-view"),
     practicalExam: document.getElementById("practical-exam-view"),
     practicalResult: document.getElementById("practical-result-view"),
+    scheduledExam: document.getElementById("scheduled-exam-view"),
     admin: document.getElementById("admin-view")
   };
 
@@ -220,8 +221,27 @@
   }
 
   // ==================== PASSWORD GATE ====================
+  const urlParams = new URLSearchParams(window.location.search);
+  const scheduledParam = urlParams.get("exam");
+  let activeSchedule = null;
+  if (scheduledParam) {
+    try {
+      activeSchedule = JSON.parse(decodeURIComponent(escape(atob(scheduledParam))));
+    } catch {
+      activeSchedule = null;
+    }
+  }
+
+  function routeAfterUnlock() {
+    if (activeSchedule) {
+      openScheduledWaitingRoom(activeSchedule);
+    } else {
+      showView("setup");
+    }
+  }
+
   if (isPortalUnlocked) {
-    showView("setup");
+    routeAfterUnlock();
   } else {
     showView("auth");
   }
@@ -233,7 +253,7 @@
       sessionStorage.setItem("nta_portal_unlocked", "1");
       portalAuthError.classList.add("hidden");
       portalPasswordInput.value = "";
-      showView("setup");
+      routeAfterUnlock();
     } else {
       portalAuthError.classList.remove("hidden");
     }
@@ -1453,4 +1473,200 @@
   }
 
   pracResBackBtn.addEventListener("click", () => showView("setup"));
+
+  // ==================== ADMIN SCHEDULED EXAM & STUDENT WAITING ROOM ====================
+  const schedForm = document.getElementById("admin-schedule-form");
+  const schedTitleInput = document.getElementById("sched-title");
+  const schedTypeSelect = document.getElementById("sched-type");
+  const schedSyllabusSelect = document.getElementById("sched-syllabus");
+  const schedCountSelect = document.getElementById("sched-count");
+  const schedStartInput = document.getElementById("sched-start");
+  const schedDurationSelect = document.getElementById("sched-duration");
+  const schedMarkingSelect = document.getElementById("sched-marking");
+  const schedTopicsGrid = document.getElementById("sched-topics-grid");
+  const schedLinkBox = document.getElementById("sched-link-box");
+  const schedGeneratedUrl = document.getElementById("sched-generated-url");
+  const copySchedLinkBtn = document.getElementById("copy-sched-link-btn");
+
+  const schedViewTitle = document.getElementById("sched-view-title");
+  const schedViewMeta = document.getElementById("sched-view-meta");
+  const schedHomeBtn = document.getElementById("sched-home-btn");
+  const schedStartDisplay = document.getElementById("sched-start-display");
+  const schedCountdownDisplay = document.getElementById("sched-countdown-display");
+  const schedDetailsSummary = document.getElementById("sched-details-summary");
+  const schedStudentForm = document.getElementById("sched-student-form");
+  const schedStuName = document.getElementById("sched-stu-name");
+  const schedStuRoll = document.getElementById("sched-stu-roll");
+  const schedWaitMsg = document.getElementById("sched-wait-msg");
+  const schedStartBtn = document.getElementById("sched-start-btn");
+  let schedWaitTimer = null;
+
+  function populateSchedTopics() {
+    const type = schedTypeSelect.value;
+    const syl = schedSyllabusSelect.value;
+    const source = type === "practical" ? PRACTICAL_PROGRAMS : QUESTION_BANK;
+    const filtered = syl === "all" ? source : source.filter(item => item.syllabus === syl);
+    const topics = [...new Set(filtered.map(item => item.topic))].sort();
+
+    schedTopicsGrid.innerHTML = "";
+    topics.forEach(t => {
+      const label = document.createElement("label");
+      label.className = "sched-topic-chk";
+      label.innerHTML = `<input type="checkbox" value="${escapeHtml(t)}" /><span>${escapeHtml(t)}</span>`;
+      schedTopicsGrid.appendChild(label);
+    });
+  }
+
+  function initDefaultSchedStart() {
+    if (schedStartInput.value) return;
+    const d = new Date(Date.now() + 5 * 60000);
+    const pad = n => String(n).padStart(2, "0");
+    schedStartInput.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  schedTypeSelect.addEventListener("change", populateSchedTopics);
+  schedSyllabusSelect.addEventListener("change", populateSchedTopics);
+  populateSchedTopics();
+  initDefaultSchedStart();
+
+  schedForm.addEventListener("submit", e => {
+    e.preventDefault();
+    const selectedTopics = [...schedTopicsGrid.querySelectorAll("input:checked")].map(c => c.value);
+    const payload = {
+      title: schedTitleInput.value.trim() || "Java Scheduled Exam",
+      type: schedTypeSelect.value,
+      syllabus: schedSyllabusSelect.value,
+      topics: selectedTopics,
+      count: parseInt(schedCountSelect.value, 10),
+      startIso: new Date(schedStartInput.value).toISOString(),
+      duration: parseInt(schedDurationSelect.value, 10),
+      marking: schedMarkingSelect.value
+    };
+
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const baseUrl = window.location.origin + window.location.pathname;
+    schedGeneratedUrl.value = `${baseUrl}?exam=${encodeURIComponent(encoded)}`;
+    schedLinkBox.classList.remove("hidden");
+  });
+
+  copySchedLinkBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(schedGeneratedUrl.value);
+      copySchedLinkBtn.textContent = "Copied!";
+      setTimeout(() => (copySchedLinkBtn.textContent = "Copy Link"), 2000);
+    } catch {
+      schedGeneratedUrl.select();
+      document.execCommand("copy");
+    }
+  });
+
+  schedHomeBtn.addEventListener("click", () => {
+    clearInterval(schedWaitTimer);
+    showView("setup");
+  });
+
+  function openScheduledWaitingRoom(sched) {
+    clearInterval(schedWaitTimer);
+    const startMs = new Date(sched.startIso).getTime();
+    const topicText = sched.topics && sched.topics.length ? sched.topics.join(", ") : "All Topics";
+    const typeLabel = sched.type === "practical" ? "Java Practical Exam (Lab)" : "MCQ Examination (NTA CBT)";
+
+    schedViewTitle.textContent = sched.title;
+    schedViewMeta.textContent = `${typeLabel} • ${sched.syllabus.toUpperCase()}`;
+    schedStartDisplay.textContent = new Date(startMs).toLocaleString();
+    schedDetailsSummary.innerHTML = `
+      <div><strong>Exam Type:</strong> ${escapeHtml(typeLabel)}</div>
+      <div><strong>Syllabus:</strong> ${escapeHtml(sched.syllabus.toUpperCase())} | <strong>Questions/Programs:</strong> ${sched.count} | <strong>Duration:</strong> ${formatTime(sched.duration)}</div>
+      <div><strong>Selected Topics:</strong> ${escapeHtml(topicText)}</div>
+    `;
+
+    function tickSchedule() {
+      const diffSec = Math.ceil((startMs - Date.now()) / 1000);
+      if (diffSec > 0) {
+        schedCountdownDisplay.textContent = formatTime(diffSec);
+        schedCountdownDisplay.classList.remove("ready");
+        schedStartBtn.disabled = true;
+        schedStartBtn.textContent = "Locked Until Start Time";
+        schedWaitMsg.textContent = "Fill your details now. Exam unlocks automatically at the scheduled start time.";
+      } else {
+        schedCountdownDisplay.textContent = "LIVE NOW";
+        schedCountdownDisplay.classList.add("ready");
+        schedStartBtn.disabled = false;
+        schedStartBtn.textContent = "Start Scheduled Exam →";
+        schedWaitMsg.textContent = "Exam is live! Click Start Scheduled Exam when ready.";
+      }
+    }
+
+    tickSchedule();
+    schedWaitTimer = setInterval(tickSchedule, 1000);
+    showView("scheduledExam");
+  }
+
+  schedStudentForm.addEventListener("submit", e => {
+    e.preventDefault();
+    if (!activeSchedule) return;
+    const startMs = new Date(activeSchedule.startIso).getTime();
+    if (Date.now() < startMs) {
+      alert("Exam has not started yet. Please wait until the scheduled start time.");
+      return;
+    }
+
+    clearInterval(schedWaitTimer);
+    const fullName = `${schedStuName.value.trim()} (${schedStuRoll.value.trim()})`;
+    const syl = activeSchedule.syllabus;
+    const topics = activeSchedule.topics || [];
+
+    if (activeSchedule.type === "practical") {
+      pracCandidate = fullName;
+      pracSyllabus = syl;
+      pracTotalSec = Math.min(MAX_EXAM_SECONDS, activeSchedule.duration);
+      pracSecLeft = pracTotalSec;
+      let pool = PRACTICAL_PROGRAMS.filter(p => {
+        const mSyl = syl === "all" || p.syllabus === syl;
+        const mTop = topics.length === 0 || topics.includes(p.topic);
+        return mSyl && mTop;
+      });
+      pool = shuffleArray(pool);
+      pracExamProblems = pool.slice(0, Math.min(activeSchedule.count, pool.length));
+      if (pracExamProblems.length === 0) {
+        alert("No practical programs match the scheduled filter.");
+        return;
+      }
+      pracAnswers = pracExamProblems.map(() => "");
+      pracCurrentIdx = 0;
+      pracExamBannerTitle.textContent = `${activeSchedule.title} (${pracExamProblems.length} Programs)`;
+      pracExamBannerSub.textContent = `Candidate: ${pracCandidate}`;
+      renderPracExamTabs();
+      loadPracProblem(0);
+      startPracTimer();
+      showView("practicalExam");
+    } else {
+      let pool = QUESTION_BANK.filter(q => {
+        const mSyl = syl === "all" || q.syllabus === syl;
+        const mTop = topics.length === 0 || topics.includes(q.topic);
+        return mSyl && mTop;
+      });
+      pool = shuffleArray(pool);
+      examQuestions = pool.slice(0, Math.min(activeSchedule.count, pool.length));
+      if (examQuestions.length === 0) {
+        alert("No MCQ questions match the scheduled filter.");
+        return;
+      }
+      const marksRight = activeSchedule.marking === "nta" ? 4 : 1;
+      const marksWrong = activeSchedule.marking === "nta" ? -1 : 0;
+      totalExamSeconds = Math.min(MAX_EXAM_SECONDS, activeSchedule.duration);
+      config = {
+        candidateName: fullName,
+        syllabus: syl,
+        topic: topics.join(", ") || "all",
+        timerMode: "overall",
+        secPerQuestion: 60,
+        marksRight,
+        marksWrong,
+        shuffle: true,
+        questionCount: examQuestions.length
+      };
+      startExam();
+    }
+  });
 })();
