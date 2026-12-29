@@ -58,95 +58,155 @@
 
     <main class="setup-container">
       <div class="setup-card">
-        <h2>Configure Your Mock Examination</h2>
-        <p class="muted">Select your syllabus, number of questions, and exam duration (up to 3 hours) to begin an NTA-style Computer Based Test.</p>
+        <div class="portal-mode-tabs">
+          <button type="button" id="mode-tab-mcq" class="mode-tab active">1. MCQ Exam (NTA CBT)</button>
+          <button type="button" id="mode-tab-practical-exam" class="mode-tab">2. Practical Exam (Timed Lab)</button>
+          <button type="button" id="mode-tab-practicals" class="mode-tab">3. Java Programs Library</button>
+        </div>
 
-        <form id="setup-form" class="setup-form">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="candidate-name">Candidate Name</label>
-              <input type="text" id="candidate-name" placeholder="Enter your full name" required maxlength="40" />
+        <!-- MCQ Exam Setup -->
+        <div id="mcq-setup-pane">
+          <h2>Configure Your MCQ Mock Examination</h2>
+          <p class="muted">Select your syllabus, number of questions, and exam duration (up to 3 hours) to begin an NTA-style Computer Based Test.</p>
+
+          <form id="setup-form" class="setup-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="candidate-name">Candidate Name</label>
+                <input type="text" id="candidate-name" placeholder="Enter your full name" required maxlength="40" />
+              </div>
+
+              <div class="form-group">
+                <label for="syllabus-select">Syllabus Track</label>
+                <select id="syllabus-select">
+                  <option value="all">Combined (ICSE + Kerala Syllabus)</option>
+                  <option value="icse">ICSE Computer Applications (Java)</option>
+                  <option value="kerala">Kerala SCERT Computer Science (Java)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="topic-select">Topic Filter</label>
+                <select id="topic-select">
+                  <option value="all">All Topics</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="question-count">Number of Questions</label>
+                <select id="question-count">
+                  <option value="15">15 Questions (Quick Drill)</option>
+                  <option value="30" selected>30 Questions (Standard)</option>
+                  <option value="50">50 Questions (Half Mock)</option>
+                  <option value="80">All Available (Full Mock)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="timer-mode">Timer Mode</label>
+                <select id="timer-mode">
+                  <option value="overall">Overall Exam Timer (NTA Standard)</option>
+                  <option value="per-question">Per-Question Timed + Overall Timer</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="overall-duration-group">
+                <label for="overall-duration">Exam Duration (Max 3 Hours)</label>
+                <select id="overall-duration">
+                  <option value="900">15 Minutes</option>
+                  <option value="1800">30 Minutes</option>
+                  <option value="2700">45 Minutes</option>
+                  <option value="3600" selected>1 Hour (60 Mins)</option>
+                  <option value="5400">1.5 Hours (90 Mins)</option>
+                  <option value="7200">2 Hours (120 Mins)</option>
+                  <option value="10800">3 Hours (180 Mins — Max)</option>
+                </select>
+              </div>
+
+              <div class="form-group hidden" id="per-q-duration-group">
+                <label for="time-limit">Time Per Question</label>
+                <select id="time-limit">
+                  <option value="30">30 sec / question (Sprint)</option>
+                  <option value="45">45 sec / question (Fast)</option>
+                  <option value="60" selected>60 sec / question (Standard)</option>
+                  <option value="90">90 sec / question (Relaxed)</option>
+                  <option value="120">120 sec / question (Extended)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="marking-scheme">Marking Scheme</label>
+                <select id="marking-scheme">
+                  <option value="board">+1 Correct, 0 Wrong (ICSE / Kerala)</option>
+                  <option value="nta">+4 Correct, -1 Wrong (NTA Pattern)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="shuffle-toggle">Question Order</label>
+                <select id="shuffle-toggle">
+                  <option value="yes">Randomized (Recommended)</option>
+                  <option value="no">Sequential by Topic</option>
+                </select>
+              </div>
             </div>
 
-            <div class="form-group">
-              <label for="syllabus-select">Syllabus Track</label>
-              <select id="syllabus-select">
-                <option value="all">Combined (ICSE + Kerala Syllabus)</option>
-                <option value="icse">ICSE Computer Applications (Java)</option>
-                <option value="kerala">Kerala SCERT Computer Science (Java)</option>
-              </select>
+            <div class="setup-actions">
+              <button type="submit" class="btn btn-primary btn-lg">Proceed to MCQ Instructions &rarr;</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Practical Exam Setup -->
+        <div id="practical-exam-setup-pane" class="hidden">
+          <h2>Configure Your Java Practical Exam</h2>
+          <p class="muted">Write Java programs under a timed lab exam environment, then compare your code against the official ICSE / Kerala solution.</p>
+
+          <form id="practical-exam-setup-form" class="setup-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="prac-candidate-name">Candidate Name</label>
+                <input type="text" id="prac-candidate-name" placeholder="Enter your full name" required maxlength="40" />
+              </div>
+
+              <div class="form-group">
+                <label for="prac-exam-syllabus">Syllabus Track</label>
+                <select id="prac-exam-syllabus">
+                  <option value="all">Combined (ICSE + Kerala Practicals)</option>
+                  <option value="icse">ICSE Computer Applications</option>
+                  <option value="kerala">Kerala SCERT Computer Science</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="prac-exam-count">Number of Programs</label>
+                <select id="prac-exam-count">
+                  <option value="1">1 Program (Quick Lab)</option>
+                  <option value="2" selected>2 Programs (Standard Board Practical)</option>
+                  <option value="3">3 Programs</option>
+                  <option value="5">5 Programs (Full Lab Marathon)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="prac-exam-duration">Practical Exam Duration (Max 3 Hours)</label>
+                <select id="prac-exam-duration">
+                  <option value="900">15 Minutes</option>
+                  <option value="1800">30 Minutes</option>
+                  <option value="2700" selected>45 Minutes</option>
+                  <option value="3600">1 Hour (60 Mins)</option>
+                  <option value="5400">1.5 Hours (90 Mins)</option>
+                  <option value="7200">2 Hours (120 Mins)</option>
+                  <option value="10800">3 Hours (180 Mins — Max)</option>
+                </select>
+              </div>
             </div>
 
-            <div class="form-group">
-              <label for="topic-select">Topic Filter</label>
-              <select id="topic-select">
-                <option value="all">All Topics</option>
-              </select>
+            <div class="setup-actions">
+              <button type="submit" class="btn btn-success btn-lg">Start Timed Practical Exam &rarr;</button>
             </div>
-
-            <div class="form-group">
-              <label for="question-count">Number of Questions</label>
-              <select id="question-count">
-                <option value="15">15 Questions (Quick Drill)</option>
-                <option value="30" selected>30 Questions (Standard)</option>
-                <option value="50">50 Questions (Half Mock)</option>
-                <option value="80">All Available (Full Mock)</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="timer-mode">Timer Mode</label>
-              <select id="timer-mode">
-                <option value="overall">Overall Exam Timer (NTA Standard)</option>
-                <option value="per-question">Per-Question Timed + Overall Timer</option>
-              </select>
-            </div>
-
-            <div class="form-group" id="overall-duration-group">
-              <label for="overall-duration">Exam Duration (Max 3 Hours)</label>
-              <select id="overall-duration">
-                <option value="900">15 Minutes</option>
-                <option value="1800">30 Minutes</option>
-                <option value="2700">45 Minutes</option>
-                <option value="3600" selected>1 Hour (60 Mins)</option>
-                <option value="5400">1.5 Hours (90 Mins)</option>
-                <option value="7200">2 Hours (120 Mins)</option>
-                <option value="10800">3 Hours (180 Mins — Max)</option>
-              </select>
-            </div>
-
-            <div class="form-group hidden" id="per-q-duration-group">
-              <label for="time-limit">Time Per Question</label>
-              <select id="time-limit">
-                <option value="30">30 sec / question (Sprint)</option>
-                <option value="45">45 sec / question (Fast)</option>
-                <option value="60" selected>60 sec / question (Standard)</option>
-                <option value="90">90 sec / question (Relaxed)</option>
-                <option value="120">120 sec / question (Extended)</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="marking-scheme">Marking Scheme</label>
-              <select id="marking-scheme">
-                <option value="board">+1 Correct, 0 Wrong (ICSE / Kerala)</option>
-                <option value="nta">+4 Correct, -1 Wrong (NTA Pattern)</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="shuffle-toggle">Question Order</label>
-              <select id="shuffle-toggle">
-                <option value="yes">Randomized (Recommended)</option>
-                <option value="no">Sequential by Topic</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="setup-actions">
-            <button type="submit" class="btn btn-primary btn-lg">Proceed to Instructions &rarr;</button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </main>
   </section>
@@ -395,6 +455,96 @@
       </div>
 
       <div id="practicals-list" class="practicals-list"></div>
+    </main>
+  </section>
+
+  <!-- ==================== VIEW 5B: TIMED JAVA PRACTICAL EXAM ==================== -->
+  <section id="practical-exam-view" class="view">
+    <header class="nta-exam-header">
+      <div class="nta-header-left">
+        <span class="nta-logo">PRACTICAL LAB</span>
+        <div class="exam-title-wrap">
+          <span class="nta-exam-name" id="prac-exam-banner-title">Java Timed Practical Exam</span>
+          <span class="exam-sub-info" id="prac-exam-banner-sub">Candidate: Student</span>
+        </div>
+      </div>
+
+      <div class="nta-header-center">
+        <div class="timer-box" id="prac-timer-box">
+          <span class="timer-label">Lab Time Left</span>
+          <span class="timer-value" id="prac-overall-timer">45:00</span>
+        </div>
+      </div>
+
+      <div class="nta-header-right">
+        <button id="prac-submit-exam-btn" class="btn btn-success btn-sm">Submit Practical Exam</button>
+      </div>
+    </header>
+
+    <div class="prac-exam-workspace">
+      <div class="prac-problem-panel">
+        <div class="prac-tabs" id="prac-exam-tabs"></div>
+        <div class="prac-problem-body">
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <span class="q-tag" id="pe-syllabus-tag">ICSE</span>
+            <span class="q-tag q-tag-topic" id="pe-topic-tag">Number Programs</span>
+          </div>
+          <h3 id="pe-title" style="color:var(--nta-navy); margin-bottom:8px;">Program 1</h3>
+          <p id="pe-aim" style="margin-bottom:14px; font-size:0.95rem;"></p>
+
+          <div class="practical-io-box" style="margin-bottom:10px;">
+            <strong>Sample Input</strong>
+            <pre id="pe-sample-in"></pre>
+          </div>
+          <div class="practical-io-box">
+            <strong>Expected Output</strong>
+            <pre id="pe-sample-out"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="prac-editor-panel">
+        <div class="prac-editor-toolbar">
+          <strong>Java Code Editor</strong>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="pe-insert-template-btn" class="btn btn-outline btn-sm">Insert Boilerplate</button>
+            <button type="button" id="pe-save-next-btn" class="btn btn-primary btn-sm">Save &amp; Next Program &rarr;</button>
+          </div>
+        </div>
+        <textarea id="pe-code-editor" class="java-code-editor" spellcheck="false" placeholder="// Write your Java program here..."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 5C: PRACTICAL EXAM RESULT & COMPARISON ==================== -->
+  <section id="practical-result-view" class="view">
+    <header class="portal-topbar">
+      <div class="brand">
+        <div class="brand-badge">LAB RESULT</div>
+        <div>
+          <h1>Java Practical Exam Evaluation</h1>
+          <p class="subtitle" id="prac-res-subtitle">Candidate: Student</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <button id="prac-res-back-btn" class="btn btn-primary btn-sm">Back to Portal Home</button>
+      </div>
+    </header>
+
+    <main class="result-container">
+      <div class="score-cards-grid">
+        <div class="stat-card stat-highlight">
+          <div class="stat-label">Practical Readiness</div>
+          <div class="stat-value" id="pe-res-score">0%</div>
+          <div class="stat-sub" id="pe-res-programs">0 / 0 Attempted</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Time Taken</div>
+          <div class="stat-value" id="pe-res-time">00:00</div>
+          <div class="stat-sub">Saved to Admin Panel</div>
+        </div>
+      </div>
+      <div id="pe-res-list" class="practicals-list"></div>
     </main>
   </section>
 

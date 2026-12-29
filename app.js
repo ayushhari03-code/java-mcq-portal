@@ -15,6 +15,8 @@
     exam: document.getElementById("exam-view"),
     result: document.getElementById("result-view"),
     practicals: document.getElementById("practicals-view"),
+    practicalExam: document.getElementById("practical-exam-view"),
+    practicalResult: document.getElementById("practical-result-view"),
     admin: document.getElementById("admin-view")
   };
 
@@ -1197,4 +1199,258 @@
       renderAdminDashboard();
     }
   });
+
+  // ==================== PORTAL MODE TABS & TIMED PRACTICAL EXAM ====================
+  const modeTabMcq = document.getElementById("mode-tab-mcq");
+  const modeTabPracExam = document.getElementById("mode-tab-practical-exam");
+  const modeTabPracticals = document.getElementById("mode-tab-practicals");
+  const mcqSetupPane = document.getElementById("mcq-setup-pane");
+  const pracExamSetupPane = document.getElementById("practical-exam-setup-pane");
+
+  modeTabMcq.addEventListener("click", () => {
+    modeTabMcq.classList.add("active");
+    modeTabPracExam.classList.remove("active");
+    mcqSetupPane.classList.remove("hidden");
+    pracExamSetupPane.classList.add("hidden");
+  });
+
+  modeTabPracExam.addEventListener("click", () => {
+    modeTabPracExam.classList.add("active");
+    modeTabMcq.classList.remove("active");
+    pracExamSetupPane.classList.remove("hidden");
+    mcqSetupPane.classList.add("hidden");
+  });
+
+  modeTabPracticals.addEventListener("click", () => {
+    populatePracticalTopics();
+    renderPracticals();
+    showView("practicals");
+  });
+
+  const pracExamSetupForm = document.getElementById("practical-exam-setup-form");
+  const pracCandidateNameInput = document.getElementById("prac-candidate-name");
+  const pracExamSyllabusSelect = document.getElementById("prac-exam-syllabus");
+  const pracExamCountSelect = document.getElementById("prac-exam-count");
+  const pracExamDurationSelect = document.getElementById("prac-exam-duration");
+
+  const pracExamBannerTitle = document.getElementById("prac-exam-banner-title");
+  const pracExamBannerSub = document.getElementById("prac-exam-banner-sub");
+  const pracTimerBox = document.getElementById("prac-timer-box");
+  const pracOverallTimerEl = document.getElementById("prac-overall-timer");
+  const pracSubmitExamBtn = document.getElementById("prac-submit-exam-btn");
+  const pracExamTabsEl = document.getElementById("prac-exam-tabs");
+  const peSyllabusTag = document.getElementById("pe-syllabus-tag");
+  const peTopicTag = document.getElementById("pe-topic-tag");
+  const peTitle = document.getElementById("pe-title");
+  const peAim = document.getElementById("pe-aim");
+  const peSampleIn = document.getElementById("pe-sample-in");
+  const peSampleOut = document.getElementById("pe-sample-out");
+  const peCodeEditor = document.getElementById("pe-code-editor");
+  const peInsertTemplateBtn = document.getElementById("pe-insert-template-btn");
+  const peSaveNextBtn = document.getElementById("pe-save-next-btn");
+
+  const pracResSubtitle = document.getElementById("prac-res-subtitle");
+  const peResScore = document.getElementById("pe-res-score");
+  const peResPrograms = document.getElementById("pe-res-programs");
+  const peResTime = document.getElementById("pe-res-time");
+  const peResList = document.getElementById("pe-res-list");
+  const pracResBackBtn = document.getElementById("prac-res-back-btn");
+
+  let pracExamProblems = [];
+  let pracAnswers = [];
+  let pracCurrentIdx = 0;
+  let pracTotalSec = 0;
+  let pracSecLeft = 0;
+  let pracTimerInt = null;
+  let pracCandidate = "Student";
+  let pracSyllabus = "all";
+
+  peCodeEditor.addEventListener("keydown", e => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const start = peCodeEditor.selectionStart;
+      const end = peCodeEditor.selectionEnd;
+      peCodeEditor.value = peCodeEditor.value.substring(0, start) + "    " + peCodeEditor.value.substring(end);
+      peCodeEditor.selectionStart = peCodeEditor.selectionEnd = start + 4;
+    }
+  });
+
+  peInsertTemplateBtn.addEventListener("click", () => {
+    peCodeEditor.value = `import java.util.Scanner;\n\npublic class Solution {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Write your logic here\n        \n    }\n}\n`;
+  });
+
+  pracExamSetupForm.addEventListener("submit", e => {
+    e.preventDefault();
+    pracCandidate = pracCandidateNameInput.value.trim() || "Student";
+    pracSyllabus = pracExamSyllabusSelect.value;
+    const count = parseInt(pracExamCountSelect.value, 10);
+    pracTotalSec = Math.min(MAX_EXAM_SECONDS, parseInt(pracExamDurationSelect.value, 10));
+    pracSecLeft = pracTotalSec;
+
+    let pool = PRACTICAL_PROGRAMS.filter(p => pracSyllabus === "all" || p.syllabus === pracSyllabus);
+    pool = shuffleArray(pool);
+    pracExamProblems = pool.slice(0, Math.min(count, pool.length));
+    pracAnswers = pracExamProblems.map(() => "");
+    pracCurrentIdx = 0;
+
+    pracExamBannerTitle.textContent = `Java Practical Exam (${pracExamProblems.length} Programs)`;
+    pracExamBannerSub.textContent = `Candidate: ${pracCandidate}`;
+
+    renderPracExamTabs();
+    loadPracProblem(0);
+    startPracTimer();
+    showView("practicalExam");
+  });
+
+  function renderPracExamTabs() {
+    pracExamTabsEl.innerHTML = "";
+    pracExamProblems.forEach((_, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `section-tab ${idx === pracCurrentIdx ? "active" : ""}`;
+      btn.textContent = `Program ${idx + 1}`;
+      btn.addEventListener("click", () => {
+        pracAnswers[pracCurrentIdx] = peCodeEditor.value;
+        loadPracProblem(idx);
+      });
+      pracExamTabsEl.appendChild(btn);
+    });
+  }
+
+  function loadPracProblem(idx) {
+    pracCurrentIdx = idx;
+    const p = pracExamProblems[idx];
+    peSyllabusTag.textContent = p.syllabus === "icse" ? "ICSE" : "Kerala SCERT";
+    peTopicTag.textContent = p.topic;
+    peTitle.textContent = p.title;
+    peAim.textContent = p.aim;
+    peSampleIn.textContent = p.sampleInput;
+    peSampleOut.textContent = p.sampleOutput;
+    peCodeEditor.value = pracAnswers[idx] || "";
+    peSaveNextBtn.textContent = idx < pracExamProblems.length - 1 ? "Save & Next Program →" : "Save Code";
+    renderPracExamTabs();
+  }
+
+  peSaveNextBtn.addEventListener("click", () => {
+    pracAnswers[pracCurrentIdx] = peCodeEditor.value;
+    if (pracCurrentIdx < pracExamProblems.length - 1) {
+      loadPracProblem(pracCurrentIdx + 1);
+    }
+  });
+
+  function startPracTimer() {
+    clearInterval(pracTimerInt);
+    updatePracTimerDisplay();
+    pracTimerInt = setInterval(() => {
+      pracSecLeft--;
+      updatePracTimerDisplay();
+      if (pracSecLeft <= 0) {
+        finishPracticalExam();
+      }
+    }, 1000);
+  }
+
+  function updatePracTimerDisplay() {
+    pracOverallTimerEl.textContent = formatTime(pracSecLeft);
+    pracTimerBox.classList.remove("timer-warning", "timer-danger");
+    if (pracSecLeft <= 60) pracTimerBox.classList.add("timer-danger");
+    else if (pracSecLeft <= 300) pracTimerBox.classList.add("timer-warning");
+  }
+
+  pracSubmitExamBtn.addEventListener("click", () => {
+    pracAnswers[pracCurrentIdx] = peCodeEditor.value;
+    if (confirm("Submit your Java Practical Exam now?")) {
+      finishPracticalExam();
+    }
+  });
+
+  function evaluateJavaCode(code) {
+    const c = (code || "").trim();
+    if (!c) return { score: 0, checks: ["No code submitted"] };
+    let pts = 0;
+    const checks = [];
+    if (/class\s+\w+/.test(c)) { pts += 25; checks.push("Class structure (+25%)"); }
+    if (/main\s*\(/.test(c)) { pts += 25; checks.push("main() method (+25%)"); }
+    if (/System\.out\.print/.test(c)) { pts += 25; checks.push("Output statement (+25%)"); }
+    if (/(for|while|if|switch|try)\s*\(/.test(c) || c.length > 120) { pts += 25; checks.push("Control/Logic implementation (+25%)"); }
+    return { score: pts, checks };
+  }
+
+  function finishPracticalExam() {
+    clearInterval(pracTimerInt);
+    pracAnswers[pracCurrentIdx] = peCodeEditor.value;
+    const timeTaken = pracTotalSec - Math.max(0, pracSecLeft);
+
+    let totalPct = 0;
+    let attemptedCount = 0;
+    const topicStats = {};
+
+    peResList.innerHTML = "";
+    pracExamProblems.forEach((p, idx) => {
+      const userCode = pracAnswers[idx] || "";
+      if (userCode.trim()) attemptedCount++;
+      const evalRes = evaluateJavaCode(userCode);
+      totalPct += evalRes.score;
+
+      if (!topicStats[p.topic]) topicStats[p.topic] = { total: 0, correct: 0 };
+      topicStats[p.topic].total++;
+      if (evalRes.score >= 75) topicStats[p.topic].correct++;
+
+      const card = document.createElement("div");
+      card.className = "practical-card";
+      card.innerHTML = `
+        <div class="practical-head">
+          <div class="practical-title">${escapeHtml(p.title)} — Readiness: ${evalRes.score}%</div>
+          <span class="q-tag">${p.syllabus.toUpperCase()} • ${escapeHtml(p.topic)}</span>
+        </div>
+        <p class="practical-aim">${escapeHtml(p.aim)}</p>
+        <div class="practical-io-grid">
+          <div class="practical-io-box">
+            <strong>Your Submitted Java Code</strong>
+            <pre class="code-wrap" style="margin-top:6px;"><code>${escapeHtml(userCode || "// (Not Attempted)")}</code></pre>
+          </div>
+          <div class="practical-io-box">
+            <strong>Official Reference Solution</strong>
+            <pre class="code-wrap" style="margin-top:6px;"><code>${escapeHtml(p.code)}</code></pre>
+          </div>
+        </div>
+        <div class="review-explanation" style="margin-top:10px;">
+          <strong>Checks Passed:</strong> ${escapeHtml(evalRes.checks.join(", "))} | <strong>Expected Output:</strong> ${escapeHtml(p.sampleOutput)}
+        </div>
+      `;
+      peResList.appendChild(card);
+    });
+
+    const avgPct = pracExamProblems.length ? Math.round(totalPct / pracExamProblems.length) : 0;
+    const weakTopics = Object.entries(topicStats)
+      .filter(([, d]) => Math.round((d.correct / d.total) * 100) < 60)
+      .map(([t]) => t);
+
+    saveStoredAttempt({
+      id: `prac_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      candidateName: `${pracCandidate} [Practical]`,
+      timestamp: new Date().toISOString(),
+      syllabus: pracSyllabus,
+      totalQuestions: pracExamProblems.length,
+      score: avgPct,
+      maxScore: 100,
+      percentage: avgPct,
+      accuracy: avgPct,
+      correct: attemptedCount,
+      wrong: pracExamProblems.length - attemptedCount,
+      unattempted: pracExamProblems.length - attemptedCount,
+      timeTakenSec: timeTaken,
+      topicStats,
+      weakTopics
+    });
+
+    pracResSubtitle.textContent = `Candidate: ${pracCandidate} • ${pracExamProblems.length} Programs`;
+    peResScore.textContent = `${avgPct}%`;
+    peResPrograms.textContent = `${attemptedCount} / ${pracExamProblems.length} Attempted`;
+    peResTime.textContent = formatTime(timeTaken);
+
+    showView("practicalResult");
+  }
+
+  pracResBackBtn.addEventListener("click", () => showView("setup"));
 })();

@@ -1203,3 +1203,103 @@ body {
   color: #15803d;
   border-color: #bbf7d0;
 }
+
+/* ==================== PORTAL MODE TABS & PRACTICAL EXAM ==================== */
+.portal-mode-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--border-light);
+  padding-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.mode-tab {
+  padding: 9px 16px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--text-main);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.mode-tab.active {
+  background: var(--nta-navy);
+  color: #fff;
+  border-color: var(--nta-navy);
+}
+
+.prac-exam-workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  min-height: 0;
+  background: #fff;
+}
+
+.prac-problem-panel {
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+}
+
+.prac-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 10px 14px 0;
+  border-bottom: 1px solid var(--border);
+  background: #e2e8f0;
+  overflow-x: auto;
+}
+
+.prac-problem-body {
+  padding: 18px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.prac-editor-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 450px;
+}
+
+.prac-editor-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: #f1f5f9;
+  border-bottom: 1px solid var(--border);
+}
+
+.java-code-editor {
+  flex: 1;
+  width: 100%;
+  border: none;
+  padding: 16px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  resize: none;
+  outline: none;
+}
+
+@media (max-width: 900px) {
+  .prac-exam-workspace {
+    grid-template-columns: 1fr;
+  }
+  .prac-problem-panel {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .java-code-editor {
+    min-height: 360px;
+  }
+}
