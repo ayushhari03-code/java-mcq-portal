@@ -778,7 +778,17 @@
       weakTopics
     };
     saveStoredAttempt(lastAttemptRecord);
-    stopStudentProctoring("SUBMITTED");
+    if (isProctoringActive) {
+      stopStudentProctoring("SUBMITTED", lastAttemptRecord);
+    } else if (proctorBC) {
+      proctorBC.postMessage({
+        type: "SUBMITTED",
+        studentId: `local_${Date.now()}`,
+        candidateName: lastAttemptRecord.candidateName,
+        attempt: lastAttemptRecord,
+        timestamp: new Date().toLocaleTimeString()
+      });
+    }
 
     resultSubtitle.textContent = `Candidate: ${config.candidateName} • ${examQuestions.length} Questions`;
     resScore.textContent = `${totalScore} / ${maxScore}`;
@@ -1474,7 +1484,7 @@
       .filter(([, d]) => Math.round((d.correct / d.total) * 100) < 60)
       .map(([t]) => t);
 
-    saveStoredAttempt({
+    const pracRecord = {
       id: `prac_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       candidateName: `${pracCandidate} [Practical]`,
       timestamp: new Date().toISOString(),
@@ -1491,8 +1501,19 @@
       warnings: proctorWarnings,
       topicStats,
       weakTopics
-    });
-    stopStudentProctoring("SUBMITTED");
+    };
+    saveStoredAttempt(pracRecord);
+    if (isProctoringActive) {
+      stopStudentProctoring("SUBMITTED", pracRecord);
+    } else if (proctorBC) {
+      proctorBC.postMessage({
+        type: "SUBMITTED",
+        studentId: `local_${Date.now()}`,
+        candidateName: pracRecord.candidateName,
+        attempt: pracRecord,
+        timestamp: new Date().toLocaleTimeString()
+      });
+    }
 
     pracResSubtitle.textContent = `Candidate: ${pracCandidate} • ${pracExamProblems.length} Programs`;
     peResScore.textContent = `${avgPct}%`;
@@ -1992,7 +2013,7 @@
     }
   }
 
-  function stopStudentProctoring(statusType) {
+  function stopStudentProctoring(statusType, attemptRecord) {
     if (!isProctoringActive) return;
     isProctoringActive = false;
     clearInterval(studentRetryTimer);
@@ -2001,6 +2022,7 @@
       studentId: proctorStudentId,
       candidateName: proctorCandidateName,
       warnings: proctorWarnings,
+      attempt: attemptRecord || null,
       timestamp: new Date().toLocaleTimeString()
     });
     proctorCamPip.classList.add("hidden");
@@ -2008,10 +2030,12 @@
       studentCameraStream.getTracks().forEach(t => t.stop());
       studentCameraStream = null;
     }
-    if (studentPeer) {
-      studentPeer.destroy();
-      studentPeer = null;
-    }
+    setTimeout(() => {
+      if (studentPeer) {
+        studentPeer.destroy();
+        studentPeer = null;
+      }
+    }, 800);
   }
 
   // Anti-cheat listeners
@@ -2099,8 +2123,17 @@
       row.innerHTML = `<strong>[${escapeHtml(msg.timestamp)}] ${escapeHtml(msg.candidateName)}:</strong> ${escapeHtml(msg.reason)} (Total Warnings: ${msg.warnings})`;
       liveAlertsFeed.prepend(row);
     } else if (msg.type === "SUBMITTED") {
-      entry.badge.textContent = "Submitted";
+      entry.badge.textContent = msg.attempt
+        ? `Submitted (${msg.attempt.score}/${msg.attempt.maxScore})`
+        : "Submitted";
+      entry.badge.className = "touchup-chip touchup-ok live-st-badge";
       entry.card.classList.remove("has-alert");
+      if (msg.attempt) {
+        saveStoredAttempt(msg.attempt);
+        if (views.admin.classList.contains("active")) {
+          renderAdminDashboard();
+        }
+      }
     }
   }
 
