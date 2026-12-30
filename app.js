@@ -773,10 +773,12 @@
       wrong,
       unattempted,
       timeTakenSec: timeTaken,
+      warnings: proctorWarnings,
       topicStats,
       weakTopics
     };
     saveStoredAttempt(lastAttemptRecord);
+    stopStudentProctoring("SUBMITTED");
 
     resultSubtitle.textContent = `Candidate: ${config.candidateName} • ${examQuestions.length} Questions`;
     resScore.textContent = `${totalScore} / ${maxScore}`;
@@ -1139,8 +1141,10 @@
           : `<span class="touchup-chip touchup-ok">All Clear (&ge;60%)</span>`;
 
       const tr = document.createElement("tr");
+      const warnCount = a.warnings || 0;
+      const warnBadge = warnCount > 0 ? `<span class="touchup-chip">⚠ ${warnCount} Alerts</span>` : "";
       tr.innerHTML = `
-        <td><strong>${escapeHtml(a.candidateName)}</strong></td>
+        <td><strong>${escapeHtml(a.candidateName)}</strong> ${warnBadge}</td>
         <td>${escapeHtml(dt)}</td>
         <td>${escapeHtml(String(a.syllabus).toUpperCase())}</td>
         <td><strong>${a.score}/${a.maxScore}</strong> (${a.percentage}%)</td>
@@ -1483,9 +1487,11 @@
       wrong: pracExamProblems.length - attemptedCount,
       unattempted: pracExamProblems.length - attemptedCount,
       timeTakenSec: timeTaken,
+      warnings: proctorWarnings,
       topicStats,
       weakTopics
     });
+    stopStudentProctoring("SUBMITTED");
 
     pracResSubtitle.textContent = `Candidate: ${pracCandidate} • ${pracExamProblems.length} Programs`;
     peResScore.textContent = `${avgPct}%`;
@@ -1738,18 +1744,25 @@
 
     function tickSchedule() {
       const diffSec = Math.ceil((startMs - Date.now()) / 1000);
+      const camReady = Boolean(studentCameraStream);
       if (diffSec > 0) {
         schedCountdownDisplay.textContent = formatTime(diffSec);
         schedCountdownDisplay.classList.remove("ready");
         schedStartBtn.disabled = true;
         schedStartBtn.textContent = "Locked Until Start Time";
-        schedWaitMsg.textContent = "Fill your details now. Exam unlocks automatically at the scheduled start time.";
+        schedWaitMsg.textContent = "Fill your details & enable camera. Exam unlocks at the scheduled start time.";
+      } else if (!camReady) {
+        schedCountdownDisplay.textContent = "LIVE NOW";
+        schedCountdownDisplay.classList.add("ready");
+        schedStartBtn.disabled = true;
+        schedStartBtn.textContent = "Enable Camera to Start";
+        schedWaitMsg.textContent = "Exam is live! Please enable your camera above to unlock Start.";
       } else {
         schedCountdownDisplay.textContent = "LIVE NOW";
         schedCountdownDisplay.classList.add("ready");
         schedStartBtn.disabled = false;
         schedStartBtn.textContent = "Start Scheduled Exam →";
-        schedWaitMsg.textContent = "Exam is live! Click Start Scheduled Exam when ready.";
+        schedWaitMsg.textContent = "Camera active & exam is live! Click Start Scheduled Exam.";
       }
     }
 
@@ -1766,9 +1779,14 @@
       alert("Exam has not started yet. Please wait until the scheduled start time.");
       return;
     }
+    if (!studentCameraStream) {
+      alert("Please enable your camera before starting the scheduled exam.");
+      return;
+    }
 
     clearInterval(schedWaitTimer);
     const fullName = `${schedStuName.value.trim()} (${schedStuRoll.value.trim()})`;
+    startStudentProctoring(fullName, activeSchedule.title);
     const syl = activeSchedule.syllabus;
     const topics = activeSchedule.topics || [];
 
@@ -1824,5 +1842,255 @@
       };
       startExam();
     }
+  });
+
+  // ==================== LIVE PROCTORING (WEBRTC PEERJS + ANTI-CHEAT) ====================
+  const PROCTOR_PEER_ID = "ayushhari_nta_proctor_2026";
+  const proctorBC = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("nta_proctor_bc") : null;
+
+  const enableStuCamBtn = document.getElementById("enable-stu-cam-btn");
+  const stuCamStatus = document.getElementById("stu-cam-status");
+  const stuCamPreview = document.getElementById("stu-cam-preview");
+  const proctorCamPip = document.getElementById("proctor-cam-pip");
+  const proctorPipVideo = document.getElementById("proctor-pip-video");
+  const proctorWarnCountEl = document.getElementById("proctor-warn-count");
+
+  const startProctorMonitorBtn = document.getElementById("start-proctor-monitor-btn");
+  const proctorStatusText = document.getElementById("proctor-status-text");
+  const proctorConnBadge = document.getElementById("proctor-conn-badge");
+  const liveStudentsGrid = document.getElementById("live-students-grid");
+  const liveAlertsFeed = document.getElementById("live-alerts-feed");
+
+  let studentCameraStream = null;
+  let studentPeer = null;
+  let studentDataConn = null;
+  let isProctoringActive = false;
+  let proctorWarnings = 0;
+  let proctorStudentId = "";
+  let proctorCandidateName = "";
+
+  enableStuCamBtn.addEventListener("click", async () => {
+    try {
+      studentCameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      stuCamPreview.srcObject = studentCameraStream;
+      stuCamStatus.textContent = "Camera Active ✓";
+      stuCamStatus.classList.remove("muted");
+      stuCamStatus.classList.add("text-green");
+      enableStuCamBtn.textContent = "Camera Enabled";
+      enableStuCamBtn.disabled = true;
+    } catch (err) {
+      alert("Camera access is required to attend the scheduled exam. Please allow camera permission.");
+    }
+  });
+
+  function sendProctorEvent(payload) {
+    if (proctorBC) proctorBC.postMessage(payload);
+    if (studentDataConn && studentDataConn.open) {
+      studentDataConn.send(payload);
+    }
+  }
+
+  function recordViolation(reason) {
+    if (!isProctoringActive) return;
+    proctorWarnings++;
+    proctorWarnCountEl.textContent = `Warnings: ${proctorWarnings}`;
+    sendProctorEvent({
+      type: "ALERT",
+      studentId: proctorStudentId,
+      candidateName: proctorCandidateName,
+      reason,
+      warnings: proctorWarnings,
+      timestamp: new Date().toLocaleTimeString()
+    });
+  }
+
+  function startStudentProctoring(candidateName, examTitle) {
+    isProctoringActive = true;
+    proctorWarnings = 0;
+    proctorStudentId = `stu_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    proctorCandidateName = candidateName;
+    proctorWarnCountEl.textContent = "Warnings: 0";
+
+    if (studentCameraStream) {
+      proctorPipVideo.srcObject = studentCameraStream;
+      proctorCamPip.classList.remove("hidden");
+      studentCameraStream.getVideoTracks().forEach(t => {
+        t.addEventListener("ended", () => recordViolation("Camera turned off or disconnected"));
+      });
+    }
+
+    const startPayload = {
+      type: "STARTED",
+      studentId: proctorStudentId,
+      candidateName,
+      examTitle,
+      timestamp: new Date().toLocaleTimeString()
+    };
+    if (proctorBC) proctorBC.postMessage(startPayload);
+
+    if (typeof Peer !== "undefined") {
+      studentPeer = new Peer();
+      studentPeer.on("open", () => {
+        studentDataConn = studentPeer.connect(PROCTOR_PEER_ID);
+        studentDataConn.on("open", () => {
+          studentDataConn.send(startPayload);
+        });
+        if (studentCameraStream) {
+          studentPeer.call(PROCTOR_PEER_ID, studentCameraStream, {
+            metadata: { studentId: proctorStudentId, candidateName, examTitle }
+          });
+        }
+      });
+    }
+  }
+
+  function stopStudentProctoring(statusType) {
+    if (!isProctoringActive) return;
+    isProctoringActive = false;
+    sendProctorEvent({
+      type: statusType || "SUBMITTED",
+      studentId: proctorStudentId,
+      candidateName: proctorCandidateName,
+      warnings: proctorWarnings,
+      timestamp: new Date().toLocaleTimeString()
+    });
+    proctorCamPip.classList.add("hidden");
+    if (studentCameraStream) {
+      studentCameraStream.getTracks().forEach(t => t.stop());
+      studentCameraStream = null;
+    }
+    if (studentPeer) {
+      studentPeer.destroy();
+      studentPeer = null;
+    }
+  }
+
+  // Anti-cheat listeners
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) recordViolation("Switched / opened another browser tab");
+  });
+  window.addEventListener("blur", () => {
+    recordViolation("Left exam window / opened another application");
+  });
+  document.addEventListener("contextmenu", e => {
+    if (isProctoringActive) {
+      e.preventDefault();
+      recordViolation("Attempted right-click menu");
+    }
+  });
+  document.addEventListener("copy", e => {
+    if (isProctoringActive) {
+      e.preventDefault();
+      recordViolation("Attempted to copy exam content");
+    }
+  });
+  window.addEventListener("beforeunload", () => {
+    if (isProctoringActive) {
+      sendProctorEvent({
+        type: "ALERT",
+        studentId: proctorStudentId,
+        candidateName: proctorCandidateName,
+        reason: "Closed or refreshed the exam tab",
+        warnings: proctorWarnings + 1,
+        timestamp: new Date().toLocaleTimeString()
+      });
+    }
+  });
+
+  // Admin Live Proctor Monitor
+  let adminPeer = null;
+  const liveStudentsMap = new Map();
+
+  function playAlertBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      osc.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, 180);
+    } catch {}
+  }
+
+  function ensureStudentCard(studentId, candidateName, examTitle) {
+    if (!liveStudentsMap.has(studentId)) {
+      if (liveStudentsMap.size === 0) liveStudentsGrid.innerHTML = "";
+      const card = document.createElement("div");
+      card.className = "live-student-card";
+      card.innerHTML = `
+        <video class="live-student-video" autoplay muted playsinline></video>
+        <div class="live-student-meta">
+          <div><strong>${escapeHtml(candidateName || "Student")}</strong></div>
+          <div class="muted" style="font-size:0.76rem;">${escapeHtml(examTitle || "Scheduled Exam")}</div>
+          <div style="margin-top:4px; display:flex; justify-content:space-between;">
+            <span class="touchup-chip touchup-ok live-st-badge">Attending Now</span>
+            <span class="live-st-warns text-red" style="font-size:0.78rem;">Warnings: 0</span>
+          </div>
+        </div>
+      `;
+      liveStudentsGrid.appendChild(card);
+      liveStudentsMap.set(studentId, { card, video: card.querySelector("video"), badge: card.querySelector(".live-st-badge"), warns: card.querySelector(".live-st-warns") });
+    }
+    return liveStudentsMap.get(studentId);
+  }
+
+  function handleAdminProctorMessage(msg) {
+    if (!msg || !msg.studentId) return;
+    const entry = ensureStudentCard(msg.studentId, msg.candidateName, msg.examTitle);
+    if (msg.type === "ALERT") {
+      entry.card.classList.add("has-alert");
+      entry.warns.textContent = `Warnings: ${msg.warnings}`;
+      entry.badge.textContent = "Alert!";
+      entry.badge.className = "touchup-chip live-st-badge";
+      playAlertBeep();
+      if (liveAlertsFeed.querySelector(".muted")) liveAlertsFeed.innerHTML = "";
+      const row = document.createElement("div");
+      row.className = "live-alert-row";
+      row.innerHTML = `<strong>[${escapeHtml(msg.timestamp)}] ${escapeHtml(msg.candidateName)}:</strong> ${escapeHtml(msg.reason)} (Total Warnings: ${msg.warnings})`;
+      liveAlertsFeed.prepend(row);
+    } else if (msg.type === "SUBMITTED") {
+      entry.badge.textContent = "Submitted";
+      entry.card.classList.remove("has-alert");
+    }
+  }
+
+  if (proctorBC) {
+    proctorBC.onmessage = e => handleAdminProctorMessage(e.data);
+  }
+
+  startProctorMonitorBtn.addEventListener("click", () => {
+    if (adminPeer) return;
+    if (typeof Peer === "undefined") {
+      alert("PeerJS library failed to load. Local same-browser monitoring is still active.");
+      return;
+    }
+    proctorStatusText.textContent = "Connecting to live proctoring network...";
+    adminPeer = new Peer(PROCTOR_PEER_ID);
+
+    adminPeer.on("open", () => {
+      proctorConnBadge.textContent = "LIVE ONLINE";
+      proctorConnBadge.className = "touchup-chip touchup-ok";
+      proctorStatusText.textContent = "Live Monitor Active — Waiting for students to start the scheduled exam.";
+      startProctorMonitorBtn.disabled = true;
+      startProctorMonitorBtn.textContent = "Monitor Running";
+    });
+
+    adminPeer.on("connection", conn => {
+      conn.on("data", data => handleAdminProctorMessage(data));
+    });
+
+    adminPeer.on("call", call => {
+      call.answer();
+      const meta = call.metadata || {};
+      call.on("stream", remoteStream => {
+        const entry = ensureStudentCard(meta.studentId || call.peer, meta.candidateName || "Student", meta.examTitle || "Scheduled Exam");
+        entry.video.srcObject = remoteStream;
+      });
+    });
+
+    adminPeer.on("error", err => {
+      proctorStatusText.textContent = `Monitor error: ${err.type}. Same-browser BroadcastChannel remains active.`;
+    });
   });
 })();

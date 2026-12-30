@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Java ICSE &amp; Kerala Syllabus — NTA CBT Portal &amp; Practicals</title>
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <!-- ==================== VIEW 0: PASSWORD ACCESS GATE ==================== -->
@@ -379,6 +379,31 @@
     </header>
 
     <main class="result-container">
+      <!-- Live Proctoring & Active Students -->
+      <div class="result-section-card" style="border-top: 4px solid var(--st-not-answered);">
+        <div class="review-header" style="margin-bottom:10px;">
+          <div>
+            <h3 style="margin-bottom:2px;">Live Proctoring Monitor (Active Students &amp; Camera Feeds)</h3>
+            <p class="muted" id="proctor-status-text">Monitor is offline. Click "Start Live Monitor" to view students attending right now.</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="touchup-chip" id="proctor-conn-badge" style="background:#f1f5f9; color:#475569; border-color:#cbd5e1;">Offline</span>
+            <button type="button" id="start-proctor-monitor-btn" class="btn btn-primary btn-sm">Start Live Monitor</button>
+          </div>
+        </div>
+
+        <div id="live-students-grid" class="live-students-grid">
+          <p class="muted">No students currently live.</p>
+        </div>
+
+        <div style="margin-top:16px;">
+          <h4 style="font-size:0.92rem; color:var(--st-not-answered); margin-bottom:6px;">Live Manipulation &amp; Cheating Alerts</h4>
+          <div id="live-alerts-feed" class="live-alerts-feed">
+            <div class="muted" style="font-size:0.84rem;">No manipulation alerts detected yet.</div>
+          </div>
+        </div>
+      </div>
+
       <div class="score-cards-grid">
         <div class="stat-card stat-highlight">
           <div class="stat-label">Total Score</div>
@@ -532,6 +557,31 @@
     </header>
 
     <main class="result-container">
+      <!-- Live Proctoring & Active Students -->
+      <div class="result-section-card" style="border-top: 4px solid var(--st-not-answered);">
+        <div class="review-header" style="margin-bottom:10px;">
+          <div>
+            <h3 style="margin-bottom:2px;">Live Proctoring Monitor (Active Students &amp; Camera Feeds)</h3>
+            <p class="muted" id="proctor-status-text">Monitor is offline. Click "Start Live Monitor" to view students attending right now.</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="touchup-chip" id="proctor-conn-badge" style="background:#f1f5f9; color:#475569; border-color:#cbd5e1;">Offline</span>
+            <button type="button" id="start-proctor-monitor-btn" class="btn btn-primary btn-sm">Start Live Monitor</button>
+          </div>
+        </div>
+
+        <div id="live-students-grid" class="live-students-grid">
+          <p class="muted">No students currently live.</p>
+        </div>
+
+        <div style="margin-top:16px;">
+          <h4 style="font-size:0.92rem; color:var(--st-not-answered); margin-bottom:6px;">Live Manipulation &amp; Cheating Alerts</h4>
+          <div id="live-alerts-feed" class="live-alerts-feed">
+            <div class="muted" style="font-size:0.84rem;">No manipulation alerts detected yet.</div>
+          </div>
+        </div>
+      </div>
+
       <div class="score-cards-grid">
         <div class="stat-card stat-highlight">
           <div class="stat-label">Practical Readiness</div>
@@ -567,6 +617,31 @@
     </header>
 
     <main class="result-container">
+      <!-- Live Proctoring & Active Students -->
+      <div class="result-section-card" style="border-top: 4px solid var(--st-not-answered);">
+        <div class="review-header" style="margin-bottom:10px;">
+          <div>
+            <h3 style="margin-bottom:2px;">Live Proctoring Monitor (Active Students &amp; Camera Feeds)</h3>
+            <p class="muted" id="proctor-status-text">Monitor is offline. Click "Start Live Monitor" to view students attending right now.</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="touchup-chip" id="proctor-conn-badge" style="background:#f1f5f9; color:#475569; border-color:#cbd5e1;">Offline</span>
+            <button type="button" id="start-proctor-monitor-btn" class="btn btn-primary btn-sm">Start Live Monitor</button>
+          </div>
+        </div>
+
+        <div id="live-students-grid" class="live-students-grid">
+          <p class="muted">No students currently live.</p>
+        </div>
+
+        <div style="margin-top:16px;">
+          <h4 style="font-size:0.92rem; color:var(--st-not-answered); margin-bottom:6px;">Live Manipulation &amp; Cheating Alerts</h4>
+          <div id="live-alerts-feed" class="live-alerts-feed">
+            <div class="muted" style="font-size:0.84rem;">No manipulation alerts detected yet.</div>
+          </div>
+        </div>
+      </div>
+
       <div class="score-cards-grid">
         <div class="stat-card stat-highlight">
           <div class="stat-label">Total Attempts</div>
@@ -762,6 +837,17 @@
               <input type="text" id="sched-stu-roll" placeholder="e.g. 10-A / Roll 14" required maxlength="30" />
             </div>
           </div>
+
+          <div class="cam-gate-box">
+            <div class="cam-gate-info">
+              <strong>Proctor Camera Required</strong>
+              <p class="muted" style="font-size:0.82rem;">You must enable your webcam before starting. Tab switching, window minimizing, or copy-paste will alert the Admin.</p>
+              <button type="button" id="enable-stu-cam-btn" class="btn btn-primary btn-sm" style="margin-top:8px;">Enable Camera</button>
+              <span id="stu-cam-status" class="muted" style="font-size:0.82rem; margin-left:8px;">Camera Off</span>
+            </div>
+            <video id="stu-cam-preview" class="stu-cam-preview" autoplay muted playsinline></video>
+          </div>
+
           <div class="setup-actions" style="justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <span id="sched-wait-msg" class="muted">Please wait until the scheduled start time to begin.</span>
             <button type="submit" id="sched-start-btn" class="btn btn-success btn-lg" disabled>Locked Until Start Time</button>
@@ -852,8 +938,18 @@
     </div>
   </div>
 
-  <script src="./questions.js?v=7"></script>
-  <script src="./practicals.js?v=7"></script>
-  <script src="./app.js?v=7"></script>
+  <!-- Floating Proctor Camera PIP (Active during Proctored Exam) -->
+  <div id="proctor-cam-pip" class="proctor-cam-pip hidden">
+    <video id="proctor-pip-video" autoplay muted playsinline></video>
+    <div class="proctor-pip-bar">
+      <span>● LIVE PROCTOR</span>
+      <span id="proctor-warn-count">Warnings: 0</span>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="./questions.js?v=8"></script>
+  <script src="./practicals.js?v=8"></script>
+  <script src="./app.js?v=8"></script>
 </body>
 </html>
