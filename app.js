@@ -1046,6 +1046,7 @@
       adminLoginModal.classList.add("hidden");
       renderAdminDashboard();
       showView("admin");
+      startAdminProctorMonitor();
     } else {
       adminLoginError.classList.remove("hidden");
     }
@@ -1846,6 +1847,15 @@
 
   // ==================== LIVE PROCTORING (WEBRTC PEERJS + ANTI-CHEAT) ====================
   const PROCTOR_PEER_ID = "ayushhari_nta_proctor_2026";
+  const PEER_CONFIG = {
+    config: {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" },
+        { urls: "stun:stun2.l.google.com:19302" }
+      ]
+    }
+  };
   const proctorBC = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("nta_proctor_bc") : null;
 
   const enableStuCamBtn = document.getElementById("enable-stu-cam-btn");
@@ -1864,15 +1874,19 @@
   let studentCameraStream = null;
   let studentPeer = null;
   let studentDataConn = null;
+  let studentMediaCall = null;
+  let studentRetryTimer = null;
   let isProctoringActive = false;
   let proctorWarnings = 0;
   let proctorStudentId = "";
   let proctorCandidateName = "";
+  let proctorExamTitle = "";
 
   enableStuCamBtn.addEventListener("click", async () => {
     try {
       studentCameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       stuCamPreview.srcObject = studentCameraStream;
+      stuCamPreview.play().catch(() => {});
       stuCamStatus.textContent = "Camera Active ✓";
       stuCamStatus.classList.remove("muted");
       stuCamStatus.classList.add("text-green");
@@ -1904,15 +1918,47 @@
     });
   }
 
+  function connectStudentToAdmin() {
+    if (!isProctoringActive || !studentPeer || studentPeer.disconnected || studentPeer.destroyed) return;
+
+    if (!studentDataConn || !studentDataConn.open) {
+      studentDataConn = studentPeer.connect(PROCTOR_PEER_ID, { reliable: true });
+      studentDataConn.on("open", () => {
+        studentDataConn.send({
+          type: "STARTED",
+          studentId: proctorStudentId,
+          candidateName: proctorCandidateName,
+          examTitle: proctorExamTitle,
+          warnings: proctorWarnings,
+          timestamp: new Date().toLocaleTimeString()
+        });
+      });
+    }
+
+    if (studentCameraStream && (!studentMediaCall || !studentMediaCall.open)) {
+      studentMediaCall = studentPeer.call(PROCTOR_PEER_ID, studentCameraStream, {
+        metadata: { studentId: proctorStudentId, candidateName: proctorCandidateName, examTitle: proctorExamTitle }
+      });
+      studentMediaCall.on("close", () => {
+        studentMediaCall = null;
+      });
+      studentMediaCall.on("error", () => {
+        studentMediaCall = null;
+      });
+    }
+  }
+
   function startStudentProctoring(candidateName, examTitle) {
     isProctoringActive = true;
     proctorWarnings = 0;
     proctorStudentId = `stu_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     proctorCandidateName = candidateName;
+    proctorExamTitle = examTitle;
     proctorWarnCountEl.textContent = "Warnings: 0";
 
     if (studentCameraStream) {
       proctorPipVideo.srcObject = studentCameraStream;
+      proctorPipVideo.play().catch(() => {});
       proctorCamPip.classList.remove("hidden");
       studentCameraStream.getVideoTracks().forEach(t => {
         t.addEventListener("ended", () => recordViolation("Camera turned off or disconnected"));
@@ -1929,24 +1975,27 @@
     if (proctorBC) proctorBC.postMessage(startPayload);
 
     if (typeof Peer !== "undefined") {
-      studentPeer = new Peer();
+      studentPeer = new Peer(PEER_CONFIG);
       studentPeer.on("open", () => {
-        studentDataConn = studentPeer.connect(PROCTOR_PEER_ID);
-        studentDataConn.on("open", () => {
-          studentDataConn.send(startPayload);
-        });
-        if (studentCameraStream) {
-          studentPeer.call(PROCTOR_PEER_ID, studentCameraStream, {
-            metadata: { studentId: proctorStudentId, candidateName, examTitle }
-          });
-        }
+        connectStudentToAdmin();
       });
+      studentPeer.on("error", () => {
+        studentDataConn = null;
+        studentMediaCall = null;
+      });
+      clearInterval(studentRetryTimer);
+      studentRetryTimer = setInterval(() => {
+        if (isProctoringActive && (!studentDataConn || !studentDataConn.open || !studentMediaCall)) {
+          connectStudentToAdmin();
+        }
+      }, 5000);
     }
   }
 
   function stopStudentProctoring(statusType) {
     if (!isProctoringActive) return;
     isProctoringActive = false;
+    clearInterval(studentRetryTimer);
     sendProctorEvent({
       type: statusType || "SUBMITTED",
       studentId: proctorStudentId,
@@ -2059,19 +2108,19 @@
     proctorBC.onmessage = e => handleAdminProctorMessage(e.data);
   }
 
-  startProctorMonitorBtn.addEventListener("click", () => {
-    if (adminPeer) return;
+  function startAdminProctorMonitor() {
+    if (adminPeer && !adminPeer.destroyed) return;
     if (typeof Peer === "undefined") {
-      alert("PeerJS library failed to load. Local same-browser monitoring is still active.");
+      proctorStatusText.textContent = "PeerJS failed to load. Local same-browser monitoring is active.";
       return;
     }
     proctorStatusText.textContent = "Connecting to live proctoring network...";
-    adminPeer = new Peer(PROCTOR_PEER_ID);
+    adminPeer = new Peer(PROCTOR_PEER_ID, PEER_CONFIG);
 
     adminPeer.on("open", () => {
       proctorConnBadge.textContent = "LIVE ONLINE";
       proctorConnBadge.className = "touchup-chip touchup-ok";
-      proctorStatusText.textContent = "Live Monitor Active — Waiting for students to start the scheduled exam.";
+      proctorStatusText.textContent = "Live Monitor Active — Students starting or attending scheduled exams will appear here.";
       startProctorMonitorBtn.disabled = true;
       startProctorMonitorBtn.textContent = "Monitor Running";
     });
@@ -2086,11 +2135,14 @@
       call.on("stream", remoteStream => {
         const entry = ensureStudentCard(meta.studentId || call.peer, meta.candidateName || "Student", meta.examTitle || "Scheduled Exam");
         entry.video.srcObject = remoteStream;
+        entry.video.play().catch(() => {});
       });
     });
 
     adminPeer.on("error", err => {
-      proctorStatusText.textContent = `Monitor error: ${err.type}. Same-browser BroadcastChannel remains active.`;
+      proctorStatusText.textContent = `Monitor status: ${err.type}. (If another Admin tab is already open, close it and refresh.)`;
     });
-  });
+  }
+
+  startProctorMonitorBtn.addEventListener("click", startAdminProctorMonitor);
 })();
