@@ -1412,22 +1412,35 @@ body {
 
 .proctor-cam-pip {
   position: fixed;
-  bottom: 16px;
-  left: 16px;
-  width: 170px;
+  bottom: 78px;
+  right: 328px;
+  width: 156px;
   background: #0f172a;
   border: 2px solid #dc2626;
   border-radius: 6px;
   overflow: hidden;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
   z-index: 900;
+  pointer-events: none;
 }
 
 .proctor-cam-pip video {
   width: 100%;
-  height: 115px;
+  height: 102px;
   object-fit: cover;
   display: block;
+}
+
+@media (max-width: 900px) {
+  .proctor-cam-pip {
+    bottom: auto;
+    top: 64px;
+    right: 12px;
+    width: 118px;
+  }
+  .proctor-cam-pip video {
+    height: 78px;
+  }
 }
 
 .proctor-pip-bar {
